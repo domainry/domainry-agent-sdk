@@ -140,6 +140,10 @@ type TaskRequest struct {
 	IdempotencyKey      string            `json:"idempotency_key"`
 	MaxAttempts         int               `json:"max_attempts,omitempty"`
 	Deadline            time.Time         `json:"deadline"`
+
+	// ReadTools are supplied by the in-process task host after authorization.
+	// A task start payload or external provider cannot register read tools.
+	ReadTools []ConversationToolDefinition `json:"-"`
 }
 
 type TaskResult struct {

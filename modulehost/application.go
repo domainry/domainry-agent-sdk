@@ -162,6 +162,9 @@ type TaskAuthorization struct {
 	Task         agentsdk.AgentTaskDefinition
 	Evidence     agentmodel.AgentAuthorizationEvidence
 	AllowedTools []string
+	// ReadTools describes host-owned reads present in AllowedTools. The
+	// host still authorizes and executes each invocation through TaskHost.
+	ReadTools []agentsdk.ConversationToolDefinition
 }
 
 type TaskCredentialRequest struct {
