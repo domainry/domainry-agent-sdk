@@ -204,8 +204,13 @@ type TaskRuntimeEvent struct {
 	Tool, CallID                                      string
 	Input                                             map[string]any
 	Output                                            any
-	ToolCalls                                         []TaskRuntimeToolCall
-	OccurredAt                                        int64
+	// Offset and Delta carry bounded, operator-visible incremental output.
+	// They never contain provider reasoning. Offset counts UTF-8 bytes within
+	// the current model text or tool output stream.
+	Offset     int
+	Delta      string
+	ToolCalls  []TaskRuntimeToolCall
+	OccurredAt int64
 }
 
 type TaskRuntimeToolCall struct {
@@ -214,11 +219,14 @@ type TaskRuntimeToolCall struct {
 }
 
 const (
-	TaskRuntimeEventModelStarted  = "model.started"
-	TaskRuntimeEventDecision      = "agent.decision"
-	TaskRuntimeEventToolStarted   = "tool.started"
-	TaskRuntimeEventToolCompleted = "tool.completed"
-	TaskRuntimeEventToolFailed    = "tool.failed"
+	TaskRuntimeEventModelStarted    = "model.started"
+	TaskRuntimeEventTextDelta       = "text.delta"
+	TaskRuntimeEventDecision        = "agent.decision"
+	TaskRuntimeEventToolStarted     = "tool.started"
+	TaskRuntimeEventToolProgress    = "tool.progress"
+	TaskRuntimeEventToolOutputDelta = "tool.output.delta"
+	TaskRuntimeEventToolCompleted   = "tool.completed"
+	TaskRuntimeEventToolFailed      = "tool.failed"
 )
 
 // TaskRuntimeEventHost is optional so products that do not expose live Agent
