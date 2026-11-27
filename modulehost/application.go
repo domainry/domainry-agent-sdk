@@ -162,6 +162,9 @@ type TaskAuthorization struct {
 	Task         agentsdk.AgentTaskDefinition
 	Evidence     agentmodel.AgentAuthorizationEvidence
 	AllowedTools []string
+	// ReadTools describes host-owned reads present in AllowedTools. The
+	// host still authorizes and executes each invocation through TaskHost.
+	ReadTools []agentsdk.ConversationToolDefinition
 }
 
 type TaskCredentialRequest struct {
@@ -187,6 +190,51 @@ type TaskToolResult struct {
 	Status, Tool     string
 	Output, Proposal any
 	Authorization    agentmodel.AgentAuthorizationEvidence
+}
+
+// TaskRuntimeEvent is the live, structured execution stream emitted by the
+// Agent task runner. It crosses only the trusted in-process host boundary: the
+// host decides what may be persisted or shown to an operator. Raw provider
+// reasoning is deliberately not part of this contract.
+type TaskRuntimeEvent struct {
+	WorkspaceID, TaskRunID, ProcessID, NodeInstanceID string
+	TaskKey, TaskVersion, IdempotencyKey              string
+	Type, Status, FinishReason                        string
+	Step                                              int
+	Tool, CallID                                      string
+	Input                                             map[string]any
+	Output                                            any
+	// Offset and Delta carry bounded, operator-visible incremental output.
+	// They never contain provider reasoning. Offset counts UTF-8 bytes within
+	// the current model text or tool output stream.
+	Offset     int
+	Delta      string
+	ToolCalls  []TaskRuntimeToolCall
+	OccurredAt int64
+}
+
+type TaskRuntimeToolCall struct {
+	Tool, CallID string
+	Input        map[string]any
+}
+
+const (
+	TaskRuntimeEventModelStarted    = "model.started"
+	TaskRuntimeEventTextDelta       = "text.delta"
+	TaskRuntimeEventDecision        = "agent.decision"
+	TaskRuntimeEventToolStarted     = "tool.started"
+	TaskRuntimeEventToolProgress    = "tool.progress"
+	TaskRuntimeEventToolOutputDelta = "tool.output.delta"
+	TaskRuntimeEventToolCompleted   = "tool.completed"
+	TaskRuntimeEventToolFailed      = "tool.failed"
+)
+
+// TaskRuntimeEventHost is optional so products that do not expose live Agent
+// activity do not need a no-op implementation. When implemented, publication
+// is synchronous: returning an error stops the task rather than continuing an
+// execution whose operator-visible history is incomplete.
+type TaskRuntimeEventHost interface {
+	PublishTaskRuntimeEvent(context.Context, TaskRuntimeEvent) error
 }
 
 // WorkflowTaskCompletion is a one-way asynchronous result notification from
