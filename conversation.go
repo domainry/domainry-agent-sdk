@@ -28,25 +28,26 @@ const (
 type ConversationAuthority = toolsdk.Authority
 
 type Conversation struct {
-	Fork          *ConversationForkOrigin     `json:"fork,omitempty"`
-	Binding       *ConversationProductBinding `json:"binding,omitempty"`
-	DelegationID  string                      `json:"delegation_id,omitempty"`
-	AgentID       string                      `json:"agent_id,omitempty"`
-	ID            string                      `json:"id"`
-	Title         string                      `json:"title"`
-	TitleOrigin   string                      `json:"title_origin"`
-	TitleStatus   string                      `json:"title_status"`
-	RuntimeID     string                      `json:"runtime_id"`
-	WorkspaceID   string                      `json:"workspace_id"`
-	UserID        string                      `json:"user_id"`
-	Archived      bool                        `json:"archived"`
-	MemoryEnabled bool                        `json:"memory_enabled"`
-	LastSeq       int64                       `json:"last_seq"`
-	ActiveRunID   string                      `json:"active_run_id,omitempty"`
-	SummaryID     string                      `json:"summary_id,omitempty"`
-	Revision      int64                       `json:"revision"`
-	CreatedAt     time.Time                   `json:"created_at"`
-	UpdatedAt     time.Time                   `json:"updated_at"`
+	Fork             *ConversationForkOrigin     `json:"fork,omitempty"`
+	Binding          *ConversationProductBinding `json:"binding,omitempty"`
+	DelegationID     string                      `json:"delegation_id,omitempty"`
+	AgentID          string                      `json:"agent_id,omitempty"`
+	ID               string                      `json:"id"`
+	Title            string                      `json:"title"`
+	TitleOrigin      string                      `json:"title_origin"`
+	TitleStatus      string                      `json:"title_status"`
+	RuntimeID        string                      `json:"runtime_id"`
+	WorkspaceID      string                      `json:"workspace_id"`
+	UserID           string                      `json:"user_id"`
+	Archived         bool                        `json:"archived"`
+	MemoryEnabled    bool                        `json:"memory_enabled"`
+	MemoryPreference AgentMemoryPreference       `json:"memory_preference,omitzero"`
+	LastSeq          int64                       `json:"last_seq"`
+	ActiveRunID      string                      `json:"active_run_id,omitempty"`
+	SummaryID        string                      `json:"summary_id,omitempty"`
+	Revision         int64                       `json:"revision"`
+	CreatedAt        time.Time                   `json:"created_at"`
+	UpdatedAt        time.Time                   `json:"updated_at"`
 }
 
 // ConversationProductBinding is a deployment-defined stable product location. Kind
@@ -116,6 +117,7 @@ type ConversationRun struct {
 	// Context is the safe projection of the initial frozen model input. Tool
 	// execution steps expose their refreshed projections independently.
 	Context *ConversationContextView `json:"context,omitempty"`
+	Memory  *AgentMemoryEvidence     `json:"memory,omitempty"`
 	// Audit is a bounded, safe projection of execution facts; it never contains
 	// model text, tool arguments/results, credentials, or authorization evidence.
 	Metrics                   ConversationRunMetrics      `json:"metrics"`
@@ -274,6 +276,7 @@ const (
 	ConversationMemoryKindTaskContext    = "task_context"
 
 	ConversationMemoryScopeWorkspace    = "workspace"
+	ConversationMemoryScopeProject      = "project"
 	ConversationMemoryScopeConversation = "conversation"
 	ConversationMemoryScopeTask         = "task"
 )
@@ -283,14 +286,20 @@ const (
 // owner key. Conversation and task scopes must identify an owned resource.
 type ConversationMemoryScope struct {
 	Kind           string `json:"kind"`
+	ProjectID      string `json:"project_id,omitempty"`
 	ConversationID string `json:"conversation_id,omitempty"`
 	TaskID         string `json:"task_id,omitempty"`
 }
 
-// ConversationMemorySource records why the user chose to save or correct a
-// memory. References are validated by the application before persistence.
+// ConversationMemorySource records user or policy-approved automatic
+// provenance. User-supplied references are validated before persistence;
+// automatic candidate provenance is written only by the trusted sink.
 type ConversationMemorySource struct {
-	Kind            string    `json:"kind"` // manual, user_request, user_correction, task_feedback
+	Kind            string    `json:"kind"` // manual, user_request, user_correction, task_feedback, automatic_candidate
+	ProviderKey     string    `json:"provider_key,omitempty"`
+	SourceID        string    `json:"source_id,omitempty"`
+	SourceRevision  string    `json:"source_revision,omitempty"`
+	URI             string    `json:"uri,omitempty"`
 	ConversationID  string    `json:"conversation_id,omitempty"`
 	MessageID       string    `json:"message_id,omitempty"`
 	RunID           string    `json:"run_id,omitempty"`
@@ -306,37 +315,47 @@ type ConversationMemoryCorrection struct {
 	Reason           string `json:"reason"`
 }
 
-// Memories are explicitly authored records, never automatically extracted by
-// a tool-free conversation model. AppliesTo is user-authored relevance data;
-// an empty list means the declared scope applies without an additional topic.
+// Memories are explicit user writes or policy-approved candidates. AppliesTo
+// is bounded relevance data; an empty list means the declared scope applies
+// without an additional topic.
 type ConversationMemory struct {
-	ID          string                        `json:"id"`
-	Kind        string                        `json:"kind"`
-	Title       string                        `json:"title"`
-	Content     string                        `json:"content"`
-	Enabled     bool                          `json:"enabled"`
-	Scope       ConversationMemoryScope       `json:"scope"`
-	AppliesTo   []string                      `json:"applies_to"`
-	Source      *ConversationMemorySource     `json:"source,omitempty"`
-	Correction  *ConversationMemoryCorrection `json:"correction,omitempty"`
-	Uncertainty string                        `json:"uncertainty,omitempty"`
-	Revision    int64                         `json:"revision"`
-	CreatedAt   time.Time                     `json:"created_at"`
-	UpdatedAt   time.Time                     `json:"updated_at"`
+	ID             string                        `json:"id"`
+	Kind           string                        `json:"kind"`
+	Title          string                        `json:"title"`
+	Content        string                        `json:"content"`
+	Enabled        bool                          `json:"enabled"`
+	Status         string                        `json:"status"`
+	DoNotMention   bool                          `json:"do_not_mention,omitempty"`
+	Scope          ConversationMemoryScope       `json:"scope"`
+	AppliesTo      []string                      `json:"applies_to"`
+	Source         *ConversationMemorySource     `json:"source,omitempty"`
+	Correction     *ConversationMemoryCorrection `json:"correction,omitempty"`
+	Uncertainty    string                        `json:"uncertainty,omitempty"`
+	Importance     float64                       `json:"importance,omitempty"`
+	Confidence     float64                       `json:"confidence,omitempty"`
+	SupersedesID   string                        `json:"supersedes_id,omitempty"`
+	ValidFrom      *time.Time                    `json:"valid_from,omitempty"`
+	ValidUntil     *time.Time                    `json:"valid_until,omitempty"`
+	LastVerifiedAt *time.Time                    `json:"last_verified_at,omitempty"`
+	Revision       int64                         `json:"revision"`
+	CreatedAt      time.Time                     `json:"created_at"`
+	UpdatedAt      time.Time                     `json:"updated_at"`
 }
 
 type ConversationCreate struct {
-	AgentID       string                      `json:"agent_id,omitempty"`
-	ClientID      string                      `json:"client_id"`
-	Title         string                      `json:"title,omitempty"`
-	MemoryEnabled bool                        `json:"memory_enabled"`
-	Binding       *ConversationProductBinding `json:"binding,omitempty"`
+	AgentID          string                      `json:"agent_id,omitempty"`
+	ClientID         string                      `json:"client_id"`
+	Title            string                      `json:"title,omitempty"`
+	MemoryEnabled    bool                        `json:"memory_enabled"`
+	MemoryPreference AgentMemoryPreference       `json:"memory_preference,omitzero"`
+	Binding          *ConversationProductBinding `json:"binding,omitempty"`
 }
 type ConversationUpdate struct {
-	ExpectedRevision int64   `json:"expected_revision"`
-	Title            *string `json:"title,omitempty"`
-	Archived         *bool   `json:"archived,omitempty"`
-	MemoryEnabled    *bool   `json:"memory_enabled,omitempty"`
+	ExpectedRevision int64                  `json:"expected_revision"`
+	Title            *string                `json:"title,omitempty"`
+	Archived         *bool                  `json:"archived,omitempty"`
+	MemoryEnabled    *bool                  `json:"memory_enabled,omitempty"`
+	MemoryPreference *AgentMemoryPreference `json:"memory_preference,omitempty"`
 }
 type ConversationSend struct {
 	// ExecutionAgent is prepared by the application, never accepted from JSON.
@@ -414,10 +433,18 @@ type ConversationMemoryWrite struct {
 	Title            string                    `json:"title"`
 	Content          string                    `json:"content"`
 	Enabled          bool                      `json:"enabled"`
+	Status           string                    `json:"status,omitempty"`
+	DoNotMention     bool                      `json:"do_not_mention,omitempty"`
 	Scope            ConversationMemoryScope   `json:"scope,omitempty"`
 	AppliesTo        []string                  `json:"applies_to,omitempty"`
 	Source           *ConversationMemorySource `json:"source,omitempty"`
 	Uncertainty      string                    `json:"uncertainty,omitempty"`
+	Importance       float64                   `json:"importance,omitempty"`
+	Confidence       float64                   `json:"confidence,omitempty"`
+	SupersedesID     string                    `json:"supersedes_id,omitempty"`
+	ValidFrom        *time.Time                `json:"valid_from,omitempty"`
+	ValidUntil       *time.Time                `json:"valid_until,omitempty"`
+	LastVerifiedAt   *time.Time                `json:"last_verified_at,omitempty"`
 	CorrectionReason string                    `json:"correction_reason,omitempty"`
 	ExpectedRevision int64                     `json:"expected_revision"`
 }
@@ -458,18 +485,20 @@ type ConversationModelRequest struct {
 	Sources           *ConversationSources          `json:"sources,omitempty"` // server-only; providers receive Messages
 	Context           *ConversationContextManifest  `json:"context,omitempty"`
 	ContextWindow     *ConversationContextWindow    `json:"context_window,omitempty"`
+	MemoryContext     *MemoryContextSnapshot        `json:"memory_context,omitempty"`
 	Messages          []ConversationModelMessage    `json:"messages"`
 	ModelIdentity     ConversationModelIdentity     `json:"model_identity,omitempty"`
 	ModelCapabilities ConversationModelCapabilities `json:"model_capabilities,omitzero"`
 	ReasoningEffort   string                        `json:"reasoning_effort,omitempty"`
-	Purpose           string                        `json:"purpose"` // reply or summary; neither permits tools
+	Purpose           string                        `json:"purpose"` // reply, summary, or memory; none permits tools
 	IdempotencyKey    string                        `json:"idempotency_key"`
 	MaxOutputBytes    int                           `json:"max_output_bytes"`
 }
 type ConversationModelResult struct {
-	Content string         `json:"content"`
-	Model   string         `json:"model,omitempty"`
-	Usage   map[string]any `json:"usage,omitempty"`
+	Content string               `json:"content"`
+	Model   string               `json:"model,omitempty"`
+	Usage   map[string]any       `json:"usage,omitempty"`
+	Memory  *AgentMemoryEvidence `json:"memory,omitempty"`
 }
 type ConversationModel interface {
 	GenerateConversation(context.Context, ConversationModelRequest) (ConversationModelResult, error)

@@ -64,6 +64,7 @@ type AgentTaskExecutionEvidence struct {
 	ToolInvocations        []AgentTaskToolInvocationEvidence `json:"tool_invocations,omitempty"`
 	AuditRefs              []string                          `json:"audit_refs,omitempty"`
 	Usage                  map[string]any                    `json:"usage,omitempty"`
+	Memory                 *agentsdk.AgentMemoryEvidence     `json:"memory,omitempty"`
 }
 
 type AgentTaskToolInvocationEvidence struct {
@@ -120,42 +121,44 @@ type AgentTaskOperationEvidence struct {
 }
 
 type AgentTaskRun struct {
-	ID                 string                       `json:"id"`
-	WorkspaceID        string                       `json:"workspace_id"`
-	ProcessID          string                       `json:"process_id,omitempty"`
-	NodeInstanceID     string                       `json:"node_instance_id,omitempty"`
-	InteractiveRunID   string                       `json:"interactive_run_id,omitempty"`
-	TaskKey            string                       `json:"task_key"`
-	TaskVersion        string                       `json:"task_version"`
-	Status             AgentTaskRunStatus           `json:"status"`
-	Outcome            string                       `json:"outcome,omitempty"`
-	Identity           agentsdk.ExecutionIdentity   `json:"identity"`
-	Input              map[string]any               `json:"input,omitempty"`
-	Attachments        []agentsdk.TaskAttachment    `json:"attachments,omitempty"`
-	Output             map[string]any               `json:"output,omitempty"`
-	RawEvidenceRef     string                       `json:"raw_evidence_ref,omitempty"`
-	Attempt            int                          `json:"attempt"`
-	MaxAttempts        int                          `json:"max_attempts"`
-	TimeoutSeconds     int                          `json:"timeout_seconds"`
-	MaxToolCalls       int                          `json:"max_tool_calls"`
-	MaxCostUnits       int                          `json:"max_cost_units"`
-	ToolCallCount      int                          `json:"tool_call_count"`
-	NextAttemptAt      *time.Time                   `json:"next_attempt_at,omitempty"`
-	Lease              AgentTaskLease               `json:"lease,omitempty"`
-	CancelRequestedAt  *time.Time                   `json:"cancel_requested_at,omitempty"`
-	CancellationReason string                       `json:"cancellation_reason,omitempty"`
-	IdempotencyKey     string                       `json:"idempotency_key"`
-	Attempts           []AgentTaskAttempt           `json:"attempts,omitempty"`
-	Evidence           AgentTaskExecutionEvidence   `json:"evidence"`
-	Approval           *AgentTaskApproval           `json:"approval,omitempty"`
-	ManualOverrides    []AgentTaskManualOverride    `json:"manual_overrides,omitempty"`
-	Operations         []AgentTaskOperationEvidence `json:"operations,omitempty"`
-	Reconciliation     AgentTaskReconciliation      `json:"reconciliation"`
-	LastErrorCode      string                       `json:"last_error_code,omitempty"`
-	CreatedAt          time.Time                    `json:"created_at"`
-	UpdatedAt          time.Time                    `json:"updated_at"`
-	CompletedAt        *time.Time                   `json:"completed_at,omitempty"`
-	Revision           int64                        `json:"revision"`
+	ID                 string                          `json:"id"`
+	WorkspaceID        string                          `json:"workspace_id"`
+	ProcessID          string                          `json:"process_id,omitempty"`
+	NodeInstanceID     string                          `json:"node_instance_id,omitempty"`
+	InteractiveRunID   string                          `json:"interactive_run_id,omitempty"`
+	TaskKey            string                          `json:"task_key"`
+	TaskVersion        string                          `json:"task_version"`
+	Status             AgentTaskRunStatus              `json:"status"`
+	Outcome            string                          `json:"outcome,omitempty"`
+	Identity           agentsdk.ExecutionIdentity      `json:"identity"`
+	Input              map[string]any                  `json:"input,omitempty"`
+	MemoryPreference   agentsdk.AgentMemoryPreference  `json:"memory_preference,omitzero"`
+	MemoryContext      *agentsdk.MemoryContextSnapshot `json:"memory_context,omitempty"`
+	Attachments        []agentsdk.TaskAttachment       `json:"attachments,omitempty"`
+	Output             map[string]any                  `json:"output,omitempty"`
+	RawEvidenceRef     string                          `json:"raw_evidence_ref,omitempty"`
+	Attempt            int                             `json:"attempt"`
+	MaxAttempts        int                             `json:"max_attempts"`
+	TimeoutSeconds     int                             `json:"timeout_seconds"`
+	MaxToolCalls       int                             `json:"max_tool_calls"`
+	MaxCostUnits       int                             `json:"max_cost_units"`
+	ToolCallCount      int                             `json:"tool_call_count"`
+	NextAttemptAt      *time.Time                      `json:"next_attempt_at,omitempty"`
+	Lease              AgentTaskLease                  `json:"lease,omitempty"`
+	CancelRequestedAt  *time.Time                      `json:"cancel_requested_at,omitempty"`
+	CancellationReason string                          `json:"cancellation_reason,omitempty"`
+	IdempotencyKey     string                          `json:"idempotency_key"`
+	Attempts           []AgentTaskAttempt              `json:"attempts,omitempty"`
+	Evidence           AgentTaskExecutionEvidence      `json:"evidence"`
+	Approval           *AgentTaskApproval              `json:"approval,omitempty"`
+	ManualOverrides    []AgentTaskManualOverride       `json:"manual_overrides,omitempty"`
+	Operations         []AgentTaskOperationEvidence    `json:"operations,omitempty"`
+	Reconciliation     AgentTaskReconciliation         `json:"reconciliation"`
+	LastErrorCode      string                          `json:"last_error_code,omitempty"`
+	CreatedAt          time.Time                       `json:"created_at"`
+	UpdatedAt          time.Time                       `json:"updated_at"`
+	CompletedAt        *time.Time                      `json:"completed_at,omitempty"`
+	Revision           int64                           `json:"revision"`
 }
 
 func (run AgentTaskRun) ValidForCreate() bool {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	agentsdk "github.com/domainry/domainry-agent-sdk"
 	agentmodel "github.com/domainry/domainry-agent-sdk/state"
 )
 
@@ -21,10 +22,11 @@ type SystemScope struct {
 }
 
 type AgentTaskRunFilter struct {
-	Statuses  []agentmodel.AgentTaskRunStatus
-	ProcessID string
-	TaskKey   string
-	Limit     int
+	Statuses                []agentmodel.AgentTaskRunStatus
+	ProcessID               string
+	TaskKey                 string
+	MemoryCandidatesPending bool
+	Limit                   int
 }
 
 type AgentTaskRunSystemWorkerRepository interface {
@@ -83,6 +85,11 @@ type AgentTaskRunRepository interface {
 	SaveTerminalOverride(context.Context, agentmodel.AgentTaskRun, int64) error
 	SaveOperationalTransition(context.Context, agentmodel.AgentTaskRun, agentmodel.AgentTaskRunStatus, int64) error
 	RequestCancel(context.Context, string, string, string, time.Time) (agentmodel.AgentTaskRun, bool, error)
+}
+
+type AgentTaskMemoryRepository interface {
+	FreezeAgentTaskMemoryContext(context.Context, agentmodel.AgentTaskRun, string, int64, agentsdk.MemoryContextSnapshot) (agentmodel.AgentTaskRun, error)
+	SaveAgentTaskMemoryCandidateReceipts(context.Context, agentmodel.AgentTaskRun, []agentsdk.AgentMemoryCandidateReceipt) (agentmodel.AgentTaskRun, error)
 }
 
 type AgentInteractiveRunFilter struct {

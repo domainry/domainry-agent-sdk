@@ -60,3 +60,29 @@ type ConversationRepository interface {
 	WriteMemory(context.Context, agentsdk.ConversationMemoryWrite, agentsdk.ConversationAuthority) (agentsdk.ConversationMemory, error)
 	DeleteMemory(context.Context, string, int64, agentsdk.ConversationAuthority) error
 }
+
+// ConversationMemoryHistoryRepository exposes a bounded owner-scoped
+// candidate pool for semantic memory ranking. User and assistant turns are
+// both evidence: assistant turns may contain facts established or transformed
+// during an earlier conversation. This is not a general history browsing API.
+type ConversationMemoryHistoryRepository interface {
+	RecentMemoryHistory(context.Context, string, int, agentsdk.ConversationAuthority) ([]agentsdk.ConversationHistoryHit, error)
+}
+
+// ConversationMemoryEvidenceRepository completes the post-response candidate
+// delivery receipt without reopening or rewriting the completed answer.
+type ConversationMemoryEvidenceRepository interface {
+	RecordConversationMemoryCandidateReceipts(context.Context, string, string, []agentsdk.AgentMemoryCandidateReceipt, agentsdk.ConversationAuthority) (agentsdk.ConversationRun, error)
+}
+
+type ConversationMemoryCandidateDelivery struct {
+	Run       agentsdk.ConversationRun
+	Authority agentsdk.ConversationAuthority
+}
+
+// ConversationMemoryCandidateRecoveryRepository discovers only runs whose
+// response and candidate proposals committed but whose idempotent candidate
+// sinks have not yet produced terminal receipts.
+type ConversationMemoryCandidateRecoveryRepository interface {
+	PendingConversationMemoryCandidateDeliveries(context.Context, string, int) ([]ConversationMemoryCandidateDelivery, error)
+}

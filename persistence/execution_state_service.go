@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	agentsdk "github.com/domainry/domainry-agent-sdk"
 	agentmodel "github.com/domainry/domainry-agent-sdk/state"
 )
 
@@ -68,6 +69,14 @@ type AgentTaskStateService interface {
 	ExpireApprovals(context.Context, string, time.Time) (int, error)
 	OverrideOutput(context.Context, string, string, map[string]any, AgentTaskActor, string, AgentTaskAuditAppender) (agentmodel.AgentTaskRun, error)
 	Operate(context.Context, string, string, string, string, string, AgentTaskActor, AgentTaskAuditAppender) (agentmodel.AgentTaskRun, bool, error)
+}
+
+// AgentTaskMemoryStateService freezes memory exactly once under the active
+// task lease. Implementations must return the already frozen snapshot for a
+// replay and reject a different snapshot for the same run.
+type AgentTaskMemoryStateService interface {
+	FreezeMemoryContext(context.Context, agentmodel.AgentTaskRun, string, int64, agentsdk.MemoryContextSnapshot) (agentmodel.AgentTaskRun, error)
+	RecordMemoryCandidateReceipts(context.Context, agentmodel.AgentTaskRun, []agentsdk.AgentMemoryCandidateReceipt) (agentmodel.AgentTaskRun, error)
 }
 
 type AgentInteractiveAuthority struct {

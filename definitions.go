@@ -111,6 +111,7 @@ type AgentTaskDefinition struct {
 	AllowedOutcomes  []string                   `json:"allowed_outcomes"`
 	SideEffectMode   string                     `json:"side_effect_mode"`
 	ExecutionLimits  AgentExecutionLimits       `json:"execution_limits,omitempty"`
+	Memory           AgentMemoryPolicy          `json:"memory,omitzero"`
 	Enabled          bool                       `json:"enabled"`
 }
 

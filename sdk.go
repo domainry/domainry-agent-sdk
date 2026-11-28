@@ -124,39 +124,44 @@ const (
 )
 
 type TaskRequest struct {
-	TaskRunID           string            `json:"task_run_id"`
-	ProcessID           string            `json:"process_id,omitempty"`
-	NodeInstanceID      string            `json:"node_instance_id,omitempty"`
-	WorkspaceID         string            `json:"workspace_id"`
-	Task                TaskDefinition    `json:"task"`
-	Identity            ExecutionIdentity `json:"identity"`
-	Input               map[string]any    `json:"input,omitempty"`
-	Attachments         []TaskAttachment  `json:"attachments,omitempty"`
-	AllowedObjects      []string          `json:"allowed_objects,omitempty"`
-	AllowedActions      []string          `json:"allowed_actions,omitempty"`
-	AllowedOutcomes     []string          `json:"allowed_outcomes,omitempty"`
-	AllowedTools        []string          `json:"allowed_tools,omitempty"`
-	ExecutionCredential string            `json:"execution_credential,omitempty"`
-	IdempotencyKey      string            `json:"idempotency_key"`
-	MaxAttempts         int               `json:"max_attempts,omitempty"`
-	Deadline            time.Time         `json:"deadline"`
+	TaskRunID           string                `json:"task_run_id"`
+	ProcessID           string                `json:"process_id,omitempty"`
+	NodeInstanceID      string                `json:"node_instance_id,omitempty"`
+	WorkspaceID         string                `json:"workspace_id"`
+	Task                TaskDefinition        `json:"task"`
+	Identity            ExecutionIdentity     `json:"identity"`
+	Input               map[string]any        `json:"input,omitempty"`
+	Attachments         []TaskAttachment      `json:"attachments,omitempty"`
+	AllowedObjects      []string              `json:"allowed_objects,omitempty"`
+	AllowedActions      []string              `json:"allowed_actions,omitempty"`
+	AllowedOutcomes     []string              `json:"allowed_outcomes,omitempty"`
+	AllowedTools        []string              `json:"allowed_tools,omitempty"`
+	ExecutionCredential string                `json:"execution_credential,omitempty"`
+	IdempotencyKey      string                `json:"idempotency_key"`
+	MaxAttempts         int                   `json:"max_attempts,omitempty"`
+	Deadline            time.Time             `json:"deadline"`
+	MemoryPreference    AgentMemoryPreference `json:"memory_preference,omitzero"`
 
 	// ReadTools are supplied by the in-process task host after authorization.
 	// A task start payload or external provider cannot register read tools.
 	ReadTools []ConversationToolDefinition `json:"-"`
+	// MemoryContext is resolved, selected and frozen by Agent after current
+	// authorization. Callers and remote task providers cannot supply it.
+	MemoryContext *MemoryContextSnapshot `json:"-"`
 }
 
 type TaskResult struct {
-	ExternalRunID string            `json:"external_run_id,omitempty"`
-	Status        ProviderRunStatus `json:"status"`
-	Outcome       string            `json:"outcome,omitempty"`
-	Output        map[string]any    `json:"output,omitempty"`
-	RawEvidence   []byte            `json:"raw_evidence,omitempty"`
-	Model         string            `json:"model,omitempty"`
-	Usage         map[string]any    `json:"usage,omitempty"`
-	ErrorClass    string            `json:"error_class,omitempty"`
-	ErrorCode     string            `json:"error_code,omitempty"`
-	Retryable     bool              `json:"retryable,omitempty"`
+	ExternalRunID    string                 `json:"external_run_id,omitempty"`
+	Status           ProviderRunStatus      `json:"status"`
+	Outcome          string                 `json:"outcome,omitempty"`
+	Output           map[string]any         `json:"output,omitempty"`
+	RawEvidence      []byte                 `json:"raw_evidence,omitempty"`
+	Model            string                 `json:"model,omitempty"`
+	Usage            map[string]any         `json:"usage,omitempty"`
+	MemoryCandidates []AgentMemoryCandidate `json:"memory_candidates,omitempty"`
+	ErrorClass       string                 `json:"error_class,omitempty"`
+	ErrorCode        string                 `json:"error_code,omitempty"`
+	Retryable        bool                   `json:"retryable,omitempty"`
 }
 
 type TaskRunner interface {
