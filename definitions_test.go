@@ -51,3 +51,20 @@ func TestAgentContractsStrictDecodeAcceptsPublishedValues(t *testing.T) {
 		}
 	}
 }
+
+func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T) {
+	tools := BusinessConversationTools()
+	if len(tools) == 0 || tools[0].Key != "business_catalog" {
+		t.Fatalf("first business tool = %+v, want business_catalog", tools)
+	}
+	description := tools[0].Description
+	for _, required := range []string{
+		"absent from the authorized object catalog",
+		"treat that absence as the access boundary and deny directly",
+		"Do not enumerate actions or workflows merely to log, record, explain, or work around the denied read",
+	} {
+		if !strings.Contains(description, required) {
+			t.Fatalf("business_catalog description is missing access-boundary rule %q: %q", required, description)
+		}
+	}
+}
