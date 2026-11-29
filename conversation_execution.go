@@ -316,8 +316,19 @@ type ConversationStepRequest struct {
 	MaxArgumentBytes  int                           `json:"max_argument_bytes"`
 	MaxToolCalls      int                           `json:"max_tool_calls"`
 	// Server-owned execution limit. Zero in an older frozen step means serial.
-	MaxParallelTools int                            `json:"max_parallel_tools,omitempty"`
+	MaxParallelTools int `json:"max_parallel_tools,omitempty"`
+	// OutputCorrection identifies one server-owned, format-only continuation
+	// after a model stop. It never grants tools or another business operation.
+	OutputCorrection *ConversationOutputCorrection  `json:"output_correction,omitempty"`
 	Compaction       *ConversationContextCompaction `json:"compaction,omitempty"`
+}
+
+const ConversationOutputCorrectionInteractiveContract = "interactive_output_contract"
+
+type ConversationOutputCorrection struct {
+	Kind         string `json:"kind"`
+	Attempt      int    `json:"attempt"`
+	PreviousStep int    `json:"previous_step"`
 }
 
 type ConversationStepResult struct {
