@@ -128,23 +128,29 @@ const (
 )
 
 type TaskRequest struct {
-	TaskRunID           string                `json:"task_run_id"`
-	ProcessID           string                `json:"process_id,omitempty"`
-	NodeInstanceID      string                `json:"node_instance_id,omitempty"`
-	WorkspaceID         string                `json:"workspace_id"`
-	Task                TaskDefinition        `json:"task"`
-	Identity            ExecutionIdentity     `json:"identity"`
-	Input               map[string]any        `json:"input,omitempty"`
-	Attachments         []TaskAttachment      `json:"attachments,omitempty"`
-	AllowedObjects      []string              `json:"allowed_objects,omitempty"`
-	AllowedActions      []string              `json:"allowed_actions,omitempty"`
-	AllowedOutcomes     []string              `json:"allowed_outcomes,omitempty"`
-	AllowedTools        []string              `json:"allowed_tools,omitempty"`
-	ExecutionCredential string                `json:"execution_credential,omitempty"`
-	IdempotencyKey      string                `json:"idempotency_key"`
-	MaxAttempts         int                   `json:"max_attempts,omitempty"`
-	Deadline            time.Time             `json:"deadline"`
-	MemoryPreference    AgentMemoryPreference `json:"memory_preference,omitzero"`
+	TaskRunID           string            `json:"task_run_id"`
+	ProcessID           string            `json:"process_id,omitempty"`
+	NodeInstanceID      string            `json:"node_instance_id,omitempty"`
+	WorkspaceID         string            `json:"workspace_id"`
+	Task                TaskDefinition    `json:"task"`
+	Identity            ExecutionIdentity `json:"identity"`
+	Input               map[string]any    `json:"input,omitempty"`
+	Attachments         []TaskAttachment  `json:"attachments,omitempty"`
+	AllowedObjects      []string          `json:"allowed_objects,omitempty"`
+	AllowedActions      []string          `json:"allowed_actions,omitempty"`
+	AllowedOutcomes     []string          `json:"allowed_outcomes,omitempty"`
+	AllowedTools        []string          `json:"allowed_tools,omitempty"`
+	ExecutionCredential string            `json:"execution_credential,omitempty"`
+	// IdempotencyKey identifies one provider execution attempt. It changes when
+	// the task owner deliberately retries the same durable task.
+	IdempotencyKey string `json:"idempotency_key"`
+	// OperationIdempotencyKey identifies the durable business intent. It stays
+	// stable across provider attempts so replayed tool effects are deduplicated
+	// independently from model/provider request replay.
+	OperationIdempotencyKey string                `json:"operation_idempotency_key"`
+	MaxAttempts             int                   `json:"max_attempts,omitempty"`
+	Deadline                time.Time             `json:"deadline"`
+	MemoryPreference        AgentMemoryPreference `json:"memory_preference,omitzero"`
 
 	// ReadTools are supplied by the in-process task host after authorization.
 	// A task start payload or external provider cannot register read tools.
