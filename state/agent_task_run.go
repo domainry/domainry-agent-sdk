@@ -70,6 +70,7 @@ type AgentTaskExecutionEvidence struct {
 type AgentTaskToolInvocationEvidence struct {
 	Knowledge            *AgentTaskKnowledgeEvidence `json:"knowledge,omitempty"`
 	Ref                  string                      `json:"ref"`
+	Attempt              int                         `json:"attempt"`
 	Tool                 string                      `json:"tool"`
 	InputHash            string                      `json:"input_hash"`
 	OutputHash           string                      `json:"output_hash,omitempty"`
