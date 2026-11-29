@@ -59,6 +59,9 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	}
 	description := tools[0].Description
 	for _, required := range []string{
+		"route candidate already supplies an exact object_key, action_key or workflow_key",
+		"expand that key directly; do not list the same catalog first",
+		"do not inspect the action result object or unrelated object catalogs",
 		"absent from the authorized object catalog",
 		"treat that absence as the access boundary and deny directly",
 		"Do not enumerate actions or workflows merely to log, record, explain, or work around the denied read",
