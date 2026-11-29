@@ -141,16 +141,17 @@ type TaskRequest struct {
 	AllowedOutcomes     []string          `json:"allowed_outcomes,omitempty"`
 	AllowedTools        []string          `json:"allowed_tools,omitempty"`
 	ExecutionCredential string            `json:"execution_credential,omitempty"`
-	// IdempotencyKey identifies one provider execution attempt. It changes when
-	// the task owner deliberately retries the same durable task.
+	// IdempotencyKey identifies the durable business intent. It stays stable
+	// across provider attempts so replayed tool effects can be deduplicated.
 	IdempotencyKey string `json:"idempotency_key"`
-	// OperationIdempotencyKey identifies the durable business intent. It stays
-	// stable across provider attempts so replayed tool effects are deduplicated
-	// independently from model/provider request replay.
-	OperationIdempotencyKey string                `json:"operation_idempotency_key"`
-	MaxAttempts             int                   `json:"max_attempts,omitempty"`
-	Deadline                time.Time             `json:"deadline"`
-	MemoryPreference        AgentMemoryPreference `json:"memory_preference,omitzero"`
+	// ProviderAttemptIdempotencyKey identifies one provider execution attempt.
+	// The task owner sets it only after durable admission and changes it when an
+	// operator deliberately retries the same task. Public task callers leave it
+	// empty.
+	ProviderAttemptIdempotencyKey string                `json:"provider_attempt_idempotency_key,omitempty"`
+	MaxAttempts                   int                   `json:"max_attempts,omitempty"`
+	Deadline                      time.Time             `json:"deadline"`
+	MemoryPreference              AgentMemoryPreference `json:"memory_preference,omitzero"`
 
 	// ReadTools are supplied by the in-process task host after authorization.
 	// A task start payload or external provider cannot register read tools.
