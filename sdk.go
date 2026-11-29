@@ -239,9 +239,12 @@ type InteractiveRequest struct {
 	ExecutionCredential string           `json:"execution_credential,omitempty"`
 	IdempotencyKey      string           `json:"idempotency_key"`
 	Candidates          []RouteCandidate `json:"candidates,omitempty"`
-	MaxSteps            int              `json:"max_steps,omitempty"`
-	MaxToolCalls        int              `json:"max_tool_calls,omitempty"`
-	Deadline            time.Time        `json:"deadline"`
+	// OutputSchema is the host-authorized structured result contract. It is
+	// copied from the selected Agent definition, never accepted from an end user.
+	OutputSchema map[string]any `json:"output_schema,omitempty"`
+	MaxSteps     int            `json:"max_steps,omitempty"`
+	MaxToolCalls int            `json:"max_tool_calls,omitempty"`
+	Deadline     time.Time      `json:"deadline"`
 }
 type RouteResult struct {
 	RouteType      string         `json:"route_type"`

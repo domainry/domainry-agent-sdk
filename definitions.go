@@ -73,16 +73,19 @@ type SkillWorkflowStep struct {
 }
 
 type AgentSchema struct {
-	Instructions    string               `json:"instructions,omitempty"`
-	Key             string               `json:"key"`
-	Version         string               `json:"version,omitempty"`
-	Name            string               `json:"name"`
-	Description     string               `json:"description,omitempty"`
-	I18n            LocalizedTextMap     `json:"i18n,omitempty"`
-	Tools           []string             `json:"tools,omitempty"`
-	SkillKeys       []string             `json:"skill_keys,omitempty"`
-	ExecutionLimits AgentExecutionLimits `json:"execution_limits,omitempty"`
-	Config          map[string]any       `json:"config,omitempty"`
+	Instructions string           `json:"instructions,omitempty"`
+	Key          string           `json:"key"`
+	Version      string           `json:"version,omitempty"`
+	Name         string           `json:"name"`
+	Description  string           `json:"description,omitempty"`
+	I18n         LocalizedTextMap `json:"i18n,omitempty"`
+	Tools        []string         `json:"tools,omitempty"`
+	SkillKeys    []string         `json:"skill_keys,omitempty"`
+	// InteractiveOutputSchema constrains the structured member of a direct
+	// interactive response. Routes are governed by their own typed contracts.
+	InteractiveOutputSchema map[string]any       `json:"interactive_output_schema,omitempty"`
+	ExecutionLimits         AgentExecutionLimits `json:"execution_limits,omitempty"`
+	Config                  map[string]any       `json:"config,omitempty"`
 }
 
 type AgentExecutionLimits struct {
