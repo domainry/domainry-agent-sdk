@@ -115,12 +115,16 @@ type ExecutionIdentity struct {
 type ProviderRunStatus string
 
 const (
-	ProviderRunAccepted  ProviderRunStatus = "accepted"
-	ProviderRunRunning   ProviderRunStatus = "running"
-	ProviderRunCompleted ProviderRunStatus = "completed"
-	ProviderRunFailed    ProviderRunStatus = "failed"
-	ProviderRunCancelled ProviderRunStatus = "cancelled"
-	ProviderRunUnknown   ProviderRunStatus = "unknown"
+	ProviderRunAccepted ProviderRunStatus = "accepted"
+	ProviderRunRunning  ProviderRunStatus = "running"
+	// ProviderRunWaitingApproval is a durable, non-terminal pause. The
+	// provider has created a governed proposal and the task owner must move the
+	// task run to its waiting-approval state instead of polling or completing it.
+	ProviderRunWaitingApproval ProviderRunStatus = "waiting_approval"
+	ProviderRunCompleted       ProviderRunStatus = "completed"
+	ProviderRunFailed          ProviderRunStatus = "failed"
+	ProviderRunCancelled       ProviderRunStatus = "cancelled"
+	ProviderRunUnknown         ProviderRunStatus = "unknown"
 )
 
 type TaskRequest struct {
@@ -151,17 +155,18 @@ type TaskRequest struct {
 }
 
 type TaskResult struct {
-	ExternalRunID    string                 `json:"external_run_id,omitempty"`
-	Status           ProviderRunStatus      `json:"status"`
-	Outcome          string                 `json:"outcome,omitempty"`
-	Output           map[string]any         `json:"output,omitempty"`
-	RawEvidence      []byte                 `json:"raw_evidence,omitempty"`
-	Model            string                 `json:"model,omitempty"`
-	Usage            map[string]any         `json:"usage,omitempty"`
-	MemoryCandidates []AgentMemoryCandidate `json:"memory_candidates,omitempty"`
-	ErrorClass       string                 `json:"error_class,omitempty"`
-	ErrorCode        string                 `json:"error_code,omitempty"`
-	Retryable        bool                   `json:"retryable,omitempty"`
+	ExternalRunID      string                 `json:"external_run_id,omitempty"`
+	Status             ProviderRunStatus      `json:"status"`
+	ApprovalProposalID string                 `json:"approval_proposal_id,omitempty"`
+	Outcome            string                 `json:"outcome,omitempty"`
+	Output             map[string]any         `json:"output,omitempty"`
+	RawEvidence        []byte                 `json:"raw_evidence,omitempty"`
+	Model              string                 `json:"model,omitempty"`
+	Usage              map[string]any         `json:"usage,omitempty"`
+	MemoryCandidates   []AgentMemoryCandidate `json:"memory_candidates,omitempty"`
+	ErrorClass         string                 `json:"error_class,omitempty"`
+	ErrorCode          string                 `json:"error_code,omitempty"`
+	Retryable          bool                   `json:"retryable,omitempty"`
 }
 
 type TaskRunner interface {
