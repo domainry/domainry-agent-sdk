@@ -169,7 +169,10 @@ func agentDelegatedCredentialAction(key, capabilityKey, capabilityLabel, operati
 }
 
 func agentRoleAction(key, capabilityKey, capabilityLabel, operationLabel, pattern string, effect actioncontract.EffectClass, idempotency, audit string) actioncontract.ActionDefinition {
-	return agentHTTPAction(key, capabilityKey, capabilityLabel, operationLabel, pattern, []actioncontract.Exposure{actioncontract.ExposureManagement, actioncontract.ExposureOps}, effect, idempotency, audit, actioncontract.AuthorizationAuthenticated, true)
+	definition := agentHTTPAction(key, capabilityKey, capabilityLabel, operationLabel, pattern, []actioncontract.Exposure{actioncontract.ExposureManagement, actioncontract.ExposureOps}, effect, idempotency, audit, actioncontract.AuthorizationAuthenticated, true)
+	definition.Permission.GrantMode = actioncontract.PermissionGrantDirect
+	definition.Permission.ScopeKind = actioncontract.PermissionScopeNone
+	return definition
 }
 
 func agentHTTPAction(key, capabilityKey, capabilityLabel, operationLabel, pattern string, exposures []actioncontract.Exposure, effect actioncontract.EffectClass, idempotency, audit string, strategy actioncontract.AuthorizationStrategy, requirePermission bool) actioncontract.ActionDefinition {

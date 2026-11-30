@@ -26,6 +26,9 @@ func TestAgentHTTPAdapterContractOwnsCompleteRouteCatalog(t *testing.T) {
 				t.Fatalf("Agent role Action %q permission=%+v", action.Key, action.Permission)
 			}
 		}
+		if action.Key == ActionAgentTasksRetry && (action.Permission == nil || action.Permission.GrantMode != actioncontract.PermissionGrantDirect || action.Permission.ScopeKind != actioncontract.PermissionScopeNone) {
+			t.Fatalf("Agent recovery Permission is not role/data-scope grantable: %+v", action.Permission)
+		}
 		if action.HTTP == nil {
 			nonHTTPActions++
 			strategy := actioncontract.AuthorizationSigned
