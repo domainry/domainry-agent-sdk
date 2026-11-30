@@ -276,7 +276,11 @@ type InteractiveResult struct {
 	Usage         map[string]any `json:"usage,omitempty"`
 	Route         *RouteResult   `json:"route,omitempty"`
 	Handoff       *Handoff       `json:"handoff,omitempty"`
-	EvidenceRefs  []string       `json:"evidence_refs,omitempty"`
+	// Citations are the current authorized projection of the exact sources cited
+	// by Message. Returning the bounded source envelope, rather than detached IDs,
+	// lets clients and independent evaluators bind an answer to its object and
+	// record without exposing tool arguments, tool results, or host proofs.
+	Citations []ConversationCitation `json:"citations,omitempty"`
 }
 type InteractiveRunner interface {
 	Run(context.Context, InteractiveRequest) (InteractiveResult, error)
