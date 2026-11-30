@@ -17,14 +17,14 @@ func TestProjectAgentTaskRunRedactsInternalState(t *testing.T) {
 		Input: map[string]any{"secret": "hidden"}, Output: map[string]any{"score": 90}, RawEvidenceRef: "raw-secret",
 		Identity: agentsdk.ExecutionIdentity{Execution: agentsdk.PrincipalReference{UserID: "user", RoleKey: "reviewer"}},
 		Approval: &agentmodel.AgentTaskApproval{ProposalID: "proposal", Execution: map[string]any{"action_receipt_id": "receipt"}},
-		Evidence: agentmodel.AgentTaskExecutionEvidence{AuditRefs: []string{"audit"}}, CreatedAt: now, UpdatedAt: now,
+		Evidence: agentmodel.AgentTaskExecutionEvidence{AuditRefs: []string{"audit"}}, ToolCallCount: 3, CreatedAt: now, UpdatedAt: now,
 	}
 	raw, err := json.Marshal(ProjectAgentTaskRun(run))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(raw)
-	for _, expected := range []string{"proposal", "receipt", "audit", `"score":90`} {
+	for _, expected := range []string{"proposal", "receipt", "audit", `"score":90`, `"tool_call_count":3`} {
 		if !strings.Contains(text, expected) {
 			t.Errorf("projection missing %s: %s", expected, text)
 		}

@@ -26,6 +26,7 @@ type AgentTaskRunView struct {
 	Output                 map[string]any        `json:"output,omitempty"`
 	ActionReceipts         []string              `json:"action_receipts,omitempty"`
 	AuditRefs              []string              `json:"audit_refs,omitempty"`
+	ToolCallCount          int                   `json:"tool_call_count"`
 	Attempt                int                   `json:"attempt"`
 	MaxAttempts            int                   `json:"max_attempts"`
 	Revision               int64                 `json:"revision"`
@@ -52,8 +53,8 @@ func ProjectAgentTaskRun(run agentmodel.AgentTaskRun) AgentTaskRunView {
 		TaskKey: run.TaskKey, TaskVersion: run.TaskVersion, Status: string(run.Status), Outcome: run.Outcome, ProposalID: proposalID,
 		ErrorCode: run.LastErrorCode, Output: cloneTaskRunMap(run.Output), ActionReceipts: taskRunActionReceipts(run), AuditRefs: append([]string(nil), run.Evidence.AuditRefs...),
 		ReconciliationRequired: run.Reconciliation.Required, ReconciliationState: run.Reconciliation.State,
-		Identity: AgentTaskIdentityView{Mode: run.Identity.Mode, ExecutionUserID: run.Identity.Execution.UserID, ExecutionRoleKey: run.Identity.Execution.RoleKey, ServicePrincipalKey: run.Identity.ServicePrincipalKey},
-		Attempt:  run.Attempt, MaxAttempts: run.MaxAttempts, Revision: run.Revision, CreatedAt: run.CreatedAt.UTC().Format(time.RFC3339Nano), UpdatedAt: run.UpdatedAt.UTC().Format(time.RFC3339Nano),
+		Identity:      AgentTaskIdentityView{Mode: run.Identity.Mode, ExecutionUserID: run.Identity.Execution.UserID, ExecutionRoleKey: run.Identity.Execution.RoleKey, ServicePrincipalKey: run.Identity.ServicePrincipalKey},
+		ToolCallCount: run.ToolCallCount, Attempt: run.Attempt, MaxAttempts: run.MaxAttempts, Revision: run.Revision, CreatedAt: run.CreatedAt.UTC().Format(time.RFC3339Nano), UpdatedAt: run.UpdatedAt.UTC().Format(time.RFC3339Nano),
 	}
 }
 
