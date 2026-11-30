@@ -59,8 +59,8 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	}
 	description := tools[0].Description
 	for _, required := range []string{
-		"route candidate supplies an exact object_key, action_key, or workflow_key",
-		"expand it directly; otherwise list the relevant kind first",
+		"exact keys, readable fields, and input schemas supplied by context or a route candidate",
+		"query only missing catalog detail",
 		"validate only its source object, source record, and input schema",
 		"never inspect its result object or unrelated catalogs",
 		"requested object or field is absent",
@@ -73,5 +73,22 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	}
 	if len(description) > 1_400 {
 		t.Fatalf("business_catalog description is %d bytes, want at most 1400", len(description))
+	}
+}
+
+func TestRouteCandidatePublishesAuthorizedSchemaHints(t *testing.T) {
+	raw, err := json.Marshal(RouteCandidate{
+		RouteType: AgentRouteProposal, TargetKey: "quota.topup", ObjectKey: "quota_account",
+		ReadableFields: []string{"account", "limit"},
+		InputSchema:    map[string]any{"type": "object", "properties": map[string]any{"amount": map[string]any{"type": "integer"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(raw)
+	for _, required := range []string{`"object_key":"quota_account"`, `"readable_fields":["account","limit"]`, `"input_schema":{"properties"`} {
+		if !strings.Contains(text, required) {
+			t.Fatalf("route candidate is missing %s: %s", required, text)
+		}
 	}
 }

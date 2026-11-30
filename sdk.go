@@ -211,9 +211,12 @@ func HasAuthorizedServiceAction(ctx context.Context, actionKey, audience string)
 }
 
 type RouteCandidate struct {
-	RouteType string `json:"route_type"`
-	TargetKey string `json:"target_key"`
-	Version   string `json:"version,omitempty"`
+	RouteType      string         `json:"route_type"`
+	TargetKey      string         `json:"target_key"`
+	Version        string         `json:"version,omitempty"`
+	ObjectKey      string         `json:"object_key,omitempty"`
+	ReadableFields []string       `json:"readable_fields,omitempty"`
+	InputSchema    map[string]any `json:"input_schema,omitempty"`
 }
 type GlobalContext struct {
 	ContractVersion     string             `json:"contract_version"`
