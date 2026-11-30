@@ -85,6 +85,9 @@ func TestRouteCandidatePublishesAuthorizedSchemaHints(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(raw) > AgentRouteCandidateMaxBytes {
+		t.Fatalf("route candidate is %d bytes, want at most %d", len(raw), AgentRouteCandidateMaxBytes)
+	}
 	text := string(raw)
 	for _, required := range []string{`"object_key":"quota_account"`, `"readable_fields":["account","limit"]`, `"input_schema":{"properties"`} {
 		if !strings.Contains(text, required) {

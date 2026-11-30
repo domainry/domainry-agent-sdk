@@ -210,6 +210,15 @@ func HasAuthorizedServiceAction(ctx context.Context, actionKey, audience string)
 	return ok && evidence.key != "" && evidence.key == strings.TrimSpace(actionKey) && evidence.audience == strings.TrimSpace(audience)
 }
 
+const (
+	// AgentRouteCandidateKeyMaxBytes bounds every object or field key carried as
+	// planning data. Runtime authorization still owns the authoritative schema.
+	AgentRouteCandidateKeyMaxBytes = 128
+	// AgentRouteCandidateMaxBytes bounds one JSON-encoded candidate, including
+	// optional principal-visible schema hints, before it enters model context.
+	AgentRouteCandidateMaxBytes = 16 * 1024
+)
+
 type RouteCandidate struct {
 	RouteType      string         `json:"route_type"`
 	TargetKey      string         `json:"target_key"`
