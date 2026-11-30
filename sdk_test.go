@@ -1,7 +1,9 @@
 package agentsdk
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"testing"
 )
 
@@ -61,5 +63,15 @@ func TestDescriptorSupportsIndependentConversationCapabilities(t *testing.T) {
 		if err := descriptor.Validate(); err == nil {
 			t.Fatalf("invalid capability dependencies accepted: %v", capabilities)
 		}
+	}
+}
+
+func TestConversationRunMetricsPublishHumanInterventions(t *testing.T) {
+	raw, err := json.Marshal(ConversationRunMetrics{HumanInterventions: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(raw, []byte(`"human_interventions":2`)) {
+		t.Fatalf("conversation metrics omitted durable human interventions: %s", raw)
 	}
 }

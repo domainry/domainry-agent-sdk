@@ -138,6 +138,7 @@ type ConversationRunMetrics struct {
 	ModelRetries             int   `json:"model_retries"`
 	ToolCalls                int   `json:"tool_calls"`
 	ToolAttempts             int   `json:"tool_attempts"`
+	HumanInterventions       int   `json:"human_interventions"`
 	ParallelToolBatches      int   `json:"parallel_tool_batches"`
 	ParallelToolCalls        int   `json:"parallel_tool_calls"`
 	PeakParallelTools        int   `json:"peak_parallel_tools"`
