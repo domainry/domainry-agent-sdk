@@ -23,11 +23,13 @@ type ConversationCapacityRepository interface {
 }
 
 type ConversationClaim struct {
-	Authority agentsdk.ConversationAuthority
-	Run       agentsdk.ConversationRun
-	Owner     string
-	Fence     int64
-	ExpiresAt time.Time
+	Authority    agentsdk.ConversationAuthority
+	Run          agentsdk.ConversationRun
+	Owner        string
+	Fence        int64
+	ExpiresAt    time.Time
+	TraceContext json.RawMessage
+	EligibleAt   time.Time
 }
 
 // Repository methods are atomic owner operations, not a remote mutation bridge
