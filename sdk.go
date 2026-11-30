@@ -266,6 +266,27 @@ type RouteResult struct {
 	Reason         string         `json:"reason,omitempty"`
 	IdempotencyKey string         `json:"idempotency_key,omitempty"`
 }
+
+// InteractiveCitationReference is the data-minimized identity of one source
+// cited by an interactive answer. The authorized Conversation projection owns
+// titles, excerpts and URLs; the interactive response exposes only immutable
+// binding fields so it cannot leak source content that Message intentionally
+// withholds.
+type InteractiveCitationReference struct {
+	ID              string `json:"id"`
+	Provider        string `json:"provider,omitempty"`
+	Operation       string `json:"operation"`
+	ObjectKey       string `json:"object_key,omitempty"`
+	RecordID        string `json:"record_id,omitempty"`
+	DocumentID      string `json:"doc_id,omitempty"`
+	PageID          string `json:"page_id,omitempty"`
+	PageVersion     int64  `json:"page_version,omitempty"`
+	ChunkID         string `json:"chunk_id,omitempty"`
+	DocumentVersion int64  `json:"document_version,omitempty"`
+	ContentSHA256   string `json:"content_sha256,omitempty"`
+	SourceRevision  string `json:"source_revision,omitempty"`
+}
+
 type InteractiveResult struct {
 	RunID         string         `json:"run_id,omitempty"`
 	ExternalRunID string         `json:"external_run_id,omitempty"`
@@ -276,11 +297,10 @@ type InteractiveResult struct {
 	Usage         map[string]any `json:"usage,omitempty"`
 	Route         *RouteResult   `json:"route,omitempty"`
 	Handoff       *Handoff       `json:"handoff,omitempty"`
-	// Citations are the current authorized projection of the exact sources cited
-	// by Message. Returning the bounded source envelope, rather than detached IDs,
-	// lets clients and independent evaluators bind an answer to its object and
-	// record without exposing tool arguments, tool results, or host proofs.
-	Citations []ConversationCitation `json:"citations,omitempty"`
+	// Citations are the current authorized identities of the exact sources cited
+	// by Message. They bind an answer to source records without returning source
+	// excerpts, tool arguments, tool results, or host proofs.
+	Citations []InteractiveCitationReference `json:"citations,omitempty"`
 }
 type InteractiveRunner interface {
 	Run(context.Context, InteractiveRequest) (InteractiveResult, error)
