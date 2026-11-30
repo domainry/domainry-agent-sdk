@@ -59,15 +59,19 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	}
 	description := tools[0].Description
 	for _, required := range []string{
-		"route candidate already supplies an exact object_key, action_key or workflow_key",
-		"expand that key directly; do not list the same catalog first",
-		"do not inspect the action result object or unrelated object catalogs",
-		"absent from the authorized object catalog",
-		"treat that absence as the access boundary and deny directly",
-		"Do not enumerate actions or workflows merely to log, record, explain, or work around the denied read",
+		"route candidate supplies an exact object_key, action_key, or workflow_key",
+		"expand it directly; otherwise list the relevant kind first",
+		"validate only its source object, source record, and input schema",
+		"never inspect its result object or unrelated catalogs",
+		"requested object or field is absent",
+		"absence is the access boundary: deny directly",
+		"do not enumerate actions or workflows to log, explain, or bypass the denied read",
 	} {
 		if !strings.Contains(description, required) {
 			t.Fatalf("business_catalog description is missing access-boundary rule %q: %q", required, description)
 		}
+	}
+	if len(description) > 1_400 {
+		t.Fatalf("business_catalog description is %d bytes, want at most 1400", len(description))
 	}
 }
