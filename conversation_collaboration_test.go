@@ -61,8 +61,11 @@ func TestCollaborationToolsPreserveSourceReferencesAndOwnTheirSchemas(t *testing
 		if bytes.Contains(tool.InputSchema, []byte(`:{}`)) || bytes.Contains(tool.InputSchema, []byte(`"type":"any"`)) {
 			t.Fatalf("model-facing collaboration schema is unconstrained: %s %s", tool.Key, tool.InputSchema)
 		}
-		if (tool.Key == "agent_delegate" || tool.Key == "delegation_update") && (tool.Version != "3" || !bytes.Contains(tool.InputSchema, []byte(`"$defs"`))) {
+		if tool.Key == "agent_delegate" && (tool.Version != "3" || !bytes.Contains(tool.InputSchema, []byte(`"$defs"`))) {
 			t.Fatalf("dynamic JSON contract was not versioned for %s: version=%s", tool.Key, tool.Version)
+		}
+		if tool.Key == "delegation_update" && (tool.Version != "4" || !bytes.Contains(tool.InputSchema, []byte(`"oneOf"`))) {
+			t.Fatalf("delegation update action union was not versioned: version=%s schema=%s", tool.Version, tool.InputSchema)
 		}
 	}
 	original := append([]byte(nil), first[1].InputSchema...)
@@ -79,6 +82,33 @@ func TestCollaborationToolsPreserveSourceReferencesAndOwnTheirSchemas(t *testing
 	}
 	if !ConversationPeerCommunication(ConversationToolCall{Name: "agent_message"}) || !ConversationPeerCommunication(ConversationToolCall{Name: "delegation_update", Arguments: `{"update":{"action":"deliver"}}`}) {
 		t.Fatal("accepted communication requires unrelated management scope")
+	}
+}
+
+func TestDelegationUpdateSchemaSeparatesControlActionsFromLifecyclePayloads(t *testing.T) {
+	var definition ConversationToolDefinition
+	for _, candidate := range ConversationCollaborationTools() {
+		if candidate.Key == "delegation_update" {
+			definition = candidate
+		}
+	}
+	compiled, err := toolschema.CompileSchema(definition.InputSchema)
+	if err != nil {
+		t.Fatalf("delegation update schema does not compile: %v\n%s", err, definition.InputSchema)
+	}
+	for _, valid := range []string{
+		`{"id":"delegation-1","update":{"expected_revision":1,"action":"pause","reason":"Pause exact work"}}`,
+		`{"id":"delegation-1","update":{"expected_revision":1,"action":"cancel","reason":"User withdrew exact work"}}`,
+		`{"id":"delegation-1","update":{"expected_revision":1,"action":"resume","reason":"Dependencies reviewed"}}`,
+		`{"id":"delegation-1","update":{"expected_revision":1,"action":"request_changes","reason":"Missing evidence"}}`,
+	} {
+		if err := toolschema.ValidateJSON(compiled, []byte(valid)); err != nil {
+			t.Fatalf("valid delegation update rejected: %v\n%s", err, valid)
+		}
+	}
+	invalid := `{"id":"delegation-1","update":{"expected_revision":1,"action":"cancel","reason":"User withdrew exact work","participants":[]}}`
+	if err := toolschema.ValidateJSON(compiled, []byte(invalid)); err == nil {
+		t.Fatal("cancel accepted unrelated lifecycle payload")
 	}
 }
 
