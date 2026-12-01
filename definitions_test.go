@@ -61,8 +61,9 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	for _, required := range []string{
 		"exact keys, readable fields, and input schemas supplied by context or a route candidate",
 		"query only missing catalog detail",
-		"validate only its source object, source record, and input schema",
-		"never inspect its result object or unrelated catalogs",
+		"advertised proposal route already binds its action and schema",
+		"never rediscover them",
+		"Validate only missing source object or record fields",
 		"requested object or field is absent",
 		"absence is the access boundary: deny directly",
 		"do not enumerate actions or workflows to log, explain, or bypass the denied read",
@@ -73,6 +74,18 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	}
 	if len(description) > 1_400 {
 		t.Fatalf("business_catalog description is %d bytes, want at most 1400", len(description))
+	}
+	var queryDescription string
+	for _, tool := range tools {
+		if tool.Key == "query_records" {
+			queryDescription = tool.Description
+			break
+		}
+	}
+	for _, required := range []string{"actual record_id", "uniquely matches", "do not call get_record only to repeat the same read"} {
+		if !strings.Contains(queryDescription, required) {
+			t.Fatalf("query_records description is missing convergence rule %q: %q", required, queryDescription)
+		}
 	}
 }
 
