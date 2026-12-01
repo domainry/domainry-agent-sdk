@@ -75,16 +75,23 @@ func TestBusinessCatalogDescriptionShortCircuitsDeniedReadDiscovery(t *testing.T
 	if len(description) > 1_400 {
 		t.Fatalf("business_catalog description is %d bytes, want at most 1400", len(description))
 	}
-	var queryDescription string
+	var queryDescription, getDescription string
 	for _, tool := range tools {
-		if tool.Key == "query_records" {
+		switch tool.Key {
+		case "query_records":
 			queryDescription = tool.Description
-			break
+		case "get_record":
+			getDescription = tool.Description
 		}
 	}
-	for _, required := range []string{"actual record_id", "uniquely matches", "do not call get_record only to repeat the same read"} {
+	for _, required := range []string{"business reference, external key, code, or name", "no actual opaque record_id", "uniquely matches", "do not call get_record only to repeat the same read"} {
 		if !strings.Contains(queryDescription, required) {
 			t.Fatalf("query_records description is missing convergence rule %q: %q", required, queryDescription)
+		}
+	}
+	for _, required := range []string{"actual opaque record_id returned by trusted host context or a prior tool result", "user-facing reference, external key, code, or name is not a record_id", "never trial-call get_record", "use query_records instead"} {
+		if !strings.Contains(getDescription, required) {
+			t.Fatalf("get_record description is missing identifier-boundary rule %q: %q", required, getDescription)
 		}
 	}
 }
