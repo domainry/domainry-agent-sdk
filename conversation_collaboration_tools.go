@@ -2,6 +2,7 @@ package agentsdk
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"sync"
 )
@@ -29,7 +30,45 @@ type ConversationDelegationSourceSlice struct {
 	ConversationResultSlice
 }
 
+var maximumConversationDelegationTaskBudget = ConversationTaskBudget{
+	MaxSteps: 32, MaxToolCalls: 32, MaxOutputBytes: 65536, TimeoutSeconds: 1800,
+}
+
+func conversationDelegationBudgetSchema(limits ConversationTaskBudget) map[string]any {
+	return map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"max_steps":        map[string]any{"type": "integer", "minimum": 1, "maximum": limits.MaxSteps},
+			"max_tool_calls":   map[string]any{"type": "integer", "minimum": 1, "maximum": limits.MaxToolCalls},
+			"max_output_bytes": map[string]any{"type": "integer", "minimum": 256, "maximum": limits.MaxOutputBytes},
+			"timeout_seconds":  map[string]any{"type": "integer", "minimum": 1, "maximum": limits.TimeoutSeconds},
+		},
+		"required":             []string{"max_steps", "max_tool_calls", "max_output_bytes", "timeout_seconds"},
+		"additionalProperties": false,
+	}
+}
+
+func validConversationDelegationTaskBudgetLimits(limits ConversationTaskBudget) bool {
+	maximum := maximumConversationDelegationTaskBudget
+	return limits.MaxSteps >= 1 && limits.MaxSteps <= maximum.MaxSteps &&
+		limits.MaxToolCalls >= 1 && limits.MaxToolCalls <= maximum.MaxToolCalls &&
+		limits.MaxOutputBytes >= 256 && limits.MaxOutputBytes <= maximum.MaxOutputBytes &&
+		limits.TimeoutSeconds >= 1 && limits.TimeoutSeconds <= maximum.TimeoutSeconds
+}
+
+func conversationTaskBriefSchema() map[string]any {
+	var schema map[string]any
+	if json.Unmarshal([]byte(conversationTaskBriefInputSchema(`{"const":1}`)), &schema) != nil {
+		panic("invalid built-in conversation task brief schema")
+	}
+	return schema
+}
+
 func collaborationToolSchema(value any) json.RawMessage {
+	return collaborationToolSchemaWithTaskBudget(value, maximumConversationDelegationTaskBudget)
+}
+
+func collaborationToolSchemaWithTaskBudget(value any, taskBudgetLimits ConversationTaskBudget) json.RawMessage {
 	schema := toolJSONSchemaForGoValue(value)
 	var strip func(map[string]any)
 	strip = func(node map[string]any) {
@@ -79,6 +118,14 @@ func collaborationToolSchema(value any) json.RawMessage {
 			normalized["required"] = kept
 		}
 	}
+	if create {
+		properties := normalized["properties"].(map[string]any)
+		properties["agent_id"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 96, "pattern": `^[A-Za-z0-9_.:-]+$`}
+		properties["purpose"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 2048}
+		properties["input"] = map[string]any{"type": "string", "maxLength": 8192}
+		properties["brief"] = conversationTaskBriefSchema()
+		properties["budget"] = conversationDelegationBudgetSchema(taskBudgetLimits)
+	}
 	raw, _ := json.Marshal(normalized)
 	return raw
 }
@@ -93,6 +140,23 @@ func ConversationCollaborationTools() []ConversationToolDefinition {
 		out[i].OutputSchema = append(json.RawMessage(nil), source[i].OutputSchema...)
 	}
 	return out
+}
+
+// ConversationCollaborationToolsForTaskBudget returns the model-facing peer
+// protocol with agent_delegate bounded to the deployment's real task limits.
+// The service remains authoritative, but a model must not be offered values
+// that the same deployment will deterministically reject.
+func ConversationCollaborationToolsForTaskBudget(limits ConversationTaskBudget) ([]ConversationToolDefinition, error) {
+	if !validConversationDelegationTaskBudgetLimits(limits) {
+		return nil, fmt.Errorf("invalid conversation delegation task budget limits")
+	}
+	out := ConversationCollaborationTools()
+	for i := range out {
+		if out[i].Key == "agent_delegate" {
+			out[i].InputSchema = collaborationToolSchemaWithTaskBudget(ConversationDelegationCreate{}, limits)
+		}
+	}
+	return out, nil
 }
 func buildConversationCollaborationTools() []ConversationToolDefinition {
 	type toolItem struct {

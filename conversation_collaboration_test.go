@@ -3,7 +3,10 @@ package agentsdk
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
+
+	toolschema "github.com/domainry/domainry-tools-sdk/schema"
 )
 
 func TestDependencySourceReaderKeepsSavedVersionOneAndExposesOnlyCurrentSchema(t *testing.T) {
@@ -76,5 +79,38 @@ func TestCollaborationToolsPreserveSourceReferencesAndOwnTheirSchemas(t *testing
 	}
 	if !ConversationPeerCommunication(ConversationToolCall{Name: "agent_message"}) || !ConversationPeerCommunication(ConversationToolCall{Name: "delegation_update", Arguments: `{"update":{"action":"deliver"}}`}) {
 		t.Fatal("accepted communication requires unrelated management scope")
+	}
+}
+
+func TestDelegationToolSchemaMatchesBriefAndDeploymentBudgetValidation(t *testing.T) {
+	limits := ConversationTaskBudget{MaxSteps: 4, MaxToolCalls: 6, MaxOutputBytes: 8192, TimeoutSeconds: 300}
+	tools, err := ConversationCollaborationToolsForTaskBudget(limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var definition ConversationToolDefinition
+	for _, candidate := range tools {
+		if candidate.Key == "agent_delegate" {
+			definition = candidate
+		}
+	}
+	compiled, err := toolschema.CompileSchema(definition.InputSchema)
+	if err != nil {
+		t.Fatalf("bounded delegation schema does not compile: %v\n%s", err, definition.InputSchema)
+	}
+	valid := `{"agent_id":"worker-1","purpose":"Inspect SAFE-42","brief":{"version":1,"goal":"Inspect SAFE-42","deliverable":"A checklist result","audience":"The manager","constraints":["SAFE-42 only"],"completion_conditions":["Return one result"],"assumptions":[],"explicit_fields":["goal","constraints","completion_conditions"],"inferred_fields":["deliverable","audience","assumptions"]},"input":"Inspect only SAFE-42","budget":{"max_steps":4,"max_tool_calls":6,"max_output_bytes":8192,"timeout_seconds":300}}`
+	if err := toolschema.ValidateJSON(compiled, []byte(valid)); err != nil {
+		t.Fatalf("valid bounded delegation rejected: %v", err)
+	}
+	for name, invalid := range map[string]string{
+		"brief provenance value":  strings.Replace(valid, `"explicit_fields":["goal","constraints","completion_conditions"]`, `"explicit_fields":["SAFE-42"]`, 1),
+		"deployment output limit": strings.Replace(valid, `"max_output_bytes":8192`, `"max_output_bytes":20000`, 1),
+	} {
+		if err := toolschema.ValidateJSON(compiled, []byte(invalid)); err == nil {
+			t.Errorf("%s was accepted by the model-facing schema", name)
+		}
+	}
+	if _, err := ConversationCollaborationToolsForTaskBudget(ConversationTaskBudget{MaxSteps: 4, MaxToolCalls: 6, MaxOutputBytes: 128, TimeoutSeconds: 300}); err == nil {
+		t.Fatal("an impossible deployment task budget produced a collaboration catalog")
 	}
 }
