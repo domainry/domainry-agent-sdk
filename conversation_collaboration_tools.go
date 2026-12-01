@@ -121,6 +121,9 @@ func buildConversationCollaborationTools() []ConversationToolDefinition {
 			idempotency = "key"
 		}
 		version := "1"
+		if item.key == "agent_delegate" || item.key == "delegation_update" {
+			version = "2"
+		}
 		if item.key == "delegation_source_read" {
 			version = "2"
 			item.description += delegationDependencySourceDescription

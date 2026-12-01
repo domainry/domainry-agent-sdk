@@ -55,6 +55,12 @@ func TestCollaborationToolsPreserveSourceReferencesAndOwnTheirSchemas(t *testing
 		if tool.Key == "delegation_update" && !bytes.Contains(tool.InputSchema, []byte(`"conversation_id"`)) {
 			t.Fatal("delivery evidence lost its conversation reference")
 		}
+		if bytes.Contains(tool.InputSchema, []byte(`:{}`)) || bytes.Contains(tool.InputSchema, []byte(`"type":"any"`)) {
+			t.Fatalf("model-facing collaboration schema is unconstrained: %s %s", tool.Key, tool.InputSchema)
+		}
+		if (tool.Key == "agent_delegate" || tool.Key == "delegation_update") && (tool.Version != "2" || !bytes.Contains(tool.InputSchema, []byte(`"$defs"`))) {
+			t.Fatalf("dynamic JSON contract was not versioned for %s: version=%s", tool.Key, tool.Version)
+		}
 	}
 	original := append([]byte(nil), first[1].InputSchema...)
 	first[1].InputSchema[0] = '!'

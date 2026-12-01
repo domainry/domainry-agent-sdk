@@ -12,13 +12,45 @@ import (
 // model for tool calling. This is runtime protocol data, not API
 // documentation; it intentionally stays local to the Agent SDK.
 func toolJSONSchemaForGoValue(value any) map[string]any {
+	state := &toolJSONSchemaState{stack: map[reflect.Type]bool{}}
+	var schema map[string]any
 	if value == nil {
-		return map[string]any{}
+		schema = state.jsonValueReference()
+	} else {
+		schema = toolJSONSchemaForGoType(reflect.TypeOf(value), state)
 	}
-	return toolJSONSchemaForGoType(reflect.TypeOf(value), map[reflect.Type]bool{})
+	if state.generic {
+		schema["$defs"] = map[string]any{"jsonValue": toolJSONValueDefinition()}
+	}
+	return schema
 }
 
-func toolJSONSchemaForGoType(value reflect.Type, stack map[reflect.Type]bool) map[string]any {
+type toolJSONSchemaState struct {
+	stack   map[reflect.Type]bool
+	generic bool
+}
+
+func (s *toolJSONSchemaState) jsonValueReference() map[string]any {
+	s.generic = true
+	return map[string]any{"$ref": "#/$defs/jsonValue"}
+}
+
+// JSON values carried inside structured-input and verification envelopes are
+// explicit recursive unions, not the unconstrained {} schema. Their semantic
+// contract is supplied alongside them and compiled again by Agent before use.
+func toolJSONValueDefinition() map[string]any {
+	reference := func() map[string]any { return map[string]any{"$ref": "#/$defs/jsonValue"} }
+	return map[string]any{"oneOf": []any{
+		map[string]any{"type": "null"},
+		map[string]any{"type": "boolean"},
+		map[string]any{"type": "number"},
+		map[string]any{"type": "string", "maxLength": 16384},
+		map[string]any{"type": "array", "maxItems": 1024, "items": reference()},
+		map[string]any{"type": "object", "maxProperties": 256, "additionalProperties": reference()},
+	}}
+}
+
+func toolJSONSchemaForGoType(value reflect.Type, state *toolJSONSchemaState) map[string]any {
 	for value.Kind() == reflect.Pointer {
 		value = value.Elem()
 	}
@@ -26,7 +58,7 @@ func toolJSONSchemaForGoType(value reflect.Type, stack map[reflect.Type]bool) ma
 		return map[string]any{"type": "string", "format": "date-time"}
 	}
 	if value == reflect.TypeOf(json.RawMessage{}) {
-		return map[string]any{}
+		return state.jsonValueReference()
 	}
 	switch value.Kind() {
 	case reflect.String:
@@ -38,17 +70,17 @@ func toolJSONSchemaForGoType(value reflect.Type, stack map[reflect.Type]bool) ma
 	case reflect.Float32, reflect.Float64:
 		return map[string]any{"type": "number"}
 	case reflect.Interface:
-		return map[string]any{}
+		return state.jsonValueReference()
 	case reflect.Slice, reflect.Array:
-		return map[string]any{"type": "array", "items": toolJSONSchemaForGoType(value.Elem(), stack)}
+		return map[string]any{"type": "array", "items": toolJSONSchemaForGoType(value.Elem(), state)}
 	case reflect.Map:
-		return map[string]any{"type": "object", "additionalProperties": toolJSONSchemaForGoType(value.Elem(), stack)}
+		return map[string]any{"type": "object", "additionalProperties": toolJSONSchemaForGoType(value.Elem(), state)}
 	case reflect.Struct:
-		if stack[value] {
+		if state.stack[value] {
 			return map[string]any{"type": "object"}
 		}
-		stack[value] = true
-		defer delete(stack, value)
+		state.stack[value] = true
+		defer delete(state.stack, value)
 		properties := map[string]any{}
 		required := []string{}
 		for index := 0; index < value.NumField(); index++ {
@@ -64,7 +96,7 @@ func toolJSONSchemaForGoType(value reflect.Type, stack map[reflect.Type]bool) ma
 			if name == "" {
 				name = field.Name
 			}
-			properties[name] = toolJSONSchemaForGoType(field.Type, stack)
+			properties[name] = toolJSONSchemaForGoType(field.Type, state)
 			if !strings.Contains(options, "omitempty") {
 				required = append(required, name)
 			}
@@ -76,6 +108,6 @@ func toolJSONSchemaForGoType(value reflect.Type, stack map[reflect.Type]bool) ma
 		}
 		return result
 	default:
-		return map[string]any{}
+		return state.jsonValueReference()
 	}
 }
