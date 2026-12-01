@@ -559,21 +559,25 @@ func DefaultConversationTaskBrief(goal string) ConversationTaskBrief {
 // a task. It limits the model-facing catalog and run budget; task_start itself
 // is never available inside its execution run.
 type ConversationTaskExecution struct {
-	Handoff           *ConversationDelegationHandoff `json:"handoff,omitempty"`
-	InputSource       *ConversationRunReference      `json:"input_source,omitempty"`
-	Dependencies      []ConversationTaskDependency   `json:"dependencies,omitempty"`
-	AgreementRevision int64                          `json:"agreement_revision,omitempty"`
-	Requirements      ConversationAgentRequirements  `json:"requirements,omitempty"`
-	DelegationID      string                         `json:"delegation_id,omitempty"`
-	BriefVersion      int64                          `json:"brief_version,omitempty"`
-	PlanVersion       int64                          `json:"plan_version,omitempty"`
-	CompletionMode    string                         `json:"completion_mode,omitempty"`
-	TaskID            string                         `json:"task_id"`
-	Model             *ConversationModelSelection    `json:"model,omitempty"`
-	Lifecycle         *ConversationLifecycleManifest `json:"lifecycle,omitempty"`
-	ToolScope         []ConversationTaskToolScope    `json:"tool_scope"`
-	Budget            ConversationTaskBudget         `json:"budget"`
-	FollowUp          *ConversationFollowUpScope     `json:"follow_up,omitempty"`
+	Handoff     *ConversationDelegationHandoff `json:"handoff,omitempty"`
+	InputSource *ConversationRunReference      `json:"input_source,omitempty"`
+	// CompletionDataSchema freezes the exact assessed-task data contract onto
+	// the run. The Agent uses it to specialize completion_submit for the model;
+	// an absent schema means that tool accepts no data member.
+	CompletionDataSchema json.RawMessage                `json:"completion_data_schema,omitempty"`
+	Dependencies         []ConversationTaskDependency   `json:"dependencies,omitempty"`
+	AgreementRevision    int64                          `json:"agreement_revision,omitempty"`
+	Requirements         ConversationAgentRequirements  `json:"requirements,omitempty"`
+	DelegationID         string                         `json:"delegation_id,omitempty"`
+	BriefVersion         int64                          `json:"brief_version,omitempty"`
+	PlanVersion          int64                          `json:"plan_version,omitempty"`
+	CompletionMode       string                         `json:"completion_mode,omitempty"`
+	TaskID               string                         `json:"task_id"`
+	Model                *ConversationModelSelection    `json:"model,omitempty"`
+	Lifecycle            *ConversationLifecycleManifest `json:"lifecycle,omitempty"`
+	ToolScope            []ConversationTaskToolScope    `json:"tool_scope"`
+	Budget               ConversationTaskBudget         `json:"budget"`
+	FollowUp             *ConversationFollowUpScope     `json:"follow_up,omitempty"`
 }
 
 func conversationTaskBriefInputSchema(version string) string {
