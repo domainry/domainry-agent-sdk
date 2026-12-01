@@ -301,12 +301,16 @@ type ConversationStepRequest struct {
 	// protocol request body.
 	ConversationID string `json:"-"`
 	// ContextSources records server-assembled context provenance for later authorization checks.
-	ContextSources    []ConversationRunReference    `json:"context_sources,omitempty"`
-	Context           *ConversationContextManifest  `json:"context,omitempty"`
-	ContextWindow     *ConversationContextWindow    `json:"context_window,omitempty"`
-	InboxMessageIDs   []string                      `json:"inbox_message_ids,omitempty"`
-	Messages          []ConversationStepMessage     `json:"messages"`
-	Tools             []ConversationToolDefinition  `json:"tools"`
+	ContextSources  []ConversationRunReference   `json:"context_sources,omitempty"`
+	Context         *ConversationContextManifest `json:"context,omitempty"`
+	ContextWindow   *ConversationContextWindow   `json:"context_window,omitempty"`
+	InboxMessageIDs []string                     `json:"inbox_message_ids,omitempty"`
+	Messages        []ConversationStepMessage    `json:"messages"`
+	Tools           []ConversationToolDefinition `json:"tools"`
+	// RequireToolCall is a frozen host protocol constraint. Providers must
+	// require at least one native tool call for this step instead of accepting a
+	// plain-text stop; the selected tool and its arguments remain model-chosen.
+	RequireToolCall   bool                          `json:"require_tool_call,omitempty"`
 	ModelIdentity     ConversationModelIdentity     `json:"model_identity"`
 	ModelCapabilities ConversationModelCapabilities `json:"model_capabilities,omitzero"`
 	ReasoningEffort   string                        `json:"reasoning_effort,omitempty"`

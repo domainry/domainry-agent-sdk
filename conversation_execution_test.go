@@ -1,10 +1,27 @@
 package agentsdk
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 
 	toolsdk "github.com/domainry/domainry-tools-sdk"
 )
+
+func TestConversationStepRequestFreezesRequiredToolCall(t *testing.T) {
+	raw, err := json.Marshal(ConversationStepRequest{RequireToolCall: true})
+	if err != nil || !strings.Contains(string(raw), `"require_tool_call":true`) {
+		t.Fatalf("required tool call was not frozen: %s err=%v", raw, err)
+	}
+	var restored ConversationStepRequest
+	if err = json.Unmarshal(raw, &restored); err != nil || !restored.RequireToolCall {
+		t.Fatalf("required tool call was not restored: %+v err=%v", restored, err)
+	}
+	raw, err = json.Marshal(ConversationStepRequest{})
+	if err != nil || strings.Contains(string(raw), "require_tool_call") {
+		t.Fatalf("optional tool choice polluted ordinary steps: %s err=%v", raw, err)
+	}
+}
 
 func TestConversationParallelReadWidthRequiresExplicitIndependentReads(t *testing.T) {
 	read := ConversationToolDefinition{Key: "read", Effect: "read", Parallelism: toolsdk.ToolParallelismIndependentRead}
