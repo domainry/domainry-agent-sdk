@@ -251,6 +251,10 @@ type InteractiveRequest struct {
 	ExecutionCredential string           `json:"execution_credential,omitempty"`
 	IdempotencyKey      string           `json:"idempotency_key"`
 	Candidates          []RouteCandidate `json:"candidates,omitempty"`
+	// ReadableFields is the complete, principal-visible field set for the
+	// current Context.ObjectKey when that bounded set is available. It is a
+	// planning hint only; the host still reauthorizes every business read.
+	ReadableFields []string `json:"readable_fields,omitempty"`
 	// OutputSchema is the host-authorized structured result contract. It is
 	// copied from the selected Agent definition, never accepted from an end user.
 	OutputSchema map[string]any `json:"output_schema,omitempty"`

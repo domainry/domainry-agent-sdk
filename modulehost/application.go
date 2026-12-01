@@ -60,11 +60,12 @@ type InteractiveContextRequest struct {
 // execute its conversation use case. Runtime remains the authority that
 // resolves identity, schema visibility and business permissions.
 type InteractiveAuthorization struct {
-	Principal    Principal
-	Context      agentsdk.GlobalContext
-	Agent        agentsdk.AgentSchema
-	Candidates   []agentsdk.RouteCandidate
-	AllowedTools []string
+	Principal      Principal
+	Context        agentsdk.GlobalContext
+	Agent          agentsdk.AgentSchema
+	Candidates     []agentsdk.RouteCandidate
+	ReadableFields []string
+	AllowedTools   []string
 }
 
 type InteractiveTaskAuthorizationRequest struct {

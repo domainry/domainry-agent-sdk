@@ -108,3 +108,18 @@ func TestRouteCandidatePublishesAuthorizedSchemaHints(t *testing.T) {
 		}
 	}
 }
+
+func TestInteractiveRequestPublishesCurrentReadableFields(t *testing.T) {
+	raw, err := json.Marshal(InteractiveRequest{
+		Context:        GlobalContext{ObjectKey: "change_request"},
+		ReadableFields: []string{"approval_status", "evidence_id", "reference"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, required := range []string{`"object_key":"change_request"`, `"readable_fields":["approval_status","evidence_id","reference"]`} {
+		if !strings.Contains(string(raw), required) {
+			t.Fatalf("interactive request is missing %s: %s", required, raw)
+		}
+	}
+}
