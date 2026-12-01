@@ -106,7 +106,7 @@ func delegationUpdateToolSchema() json.RawMessage {
 	generalUpdate := general["properties"].(map[string]any)["update"].(map[string]any)
 	generalAction := generalUpdate["properties"].(map[string]any)["action"].(map[string]any)
 	generalAction["not"] = map[string]any{"enum": controlActions}
-	root := map[string]any{"oneOf": []any{control, general}}
+	root := map[string]any{"type": "object", "oneOf": []any{control, general}}
 	if definitions != nil {
 		root["$defs"] = definitions
 	}
