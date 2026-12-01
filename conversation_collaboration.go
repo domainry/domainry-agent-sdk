@@ -94,11 +94,12 @@ type ConversationAgentSnapshot struct {
 
 type ConversationTaskBrief struct {
 	VerificationRules []ConversationCompletionRule `json:"verification_rules,omitempty"`
-	// These lists distinguish direct user requirements from Agent-organized
-	// fields. Omission means provenance is unknown for a legacy agreement and
-	// never grants authority. Each populated field may appear in at most one.
-	ExplicitFields       []string   `json:"explicit_fields,omitempty"`
-	InferredFields       []string   `json:"inferred_fields,omitempty"`
+	// ExplicitFields contains only fields stated directly by the user. Every
+	// other populated field is inferred by the Agent. This single positive set
+	// is intentionally fail-closed: omission can never grant user authority.
+	// A present due_at is always an explicit user deadline and is therefore not
+	// repeated in this list.
+	ExplicitFields       []string   `json:"explicit_fields"`
 	Version              int64      `json:"version"`
 	Goal                 string     `json:"goal"`
 	Deliverable          string     `json:"deliverable"`

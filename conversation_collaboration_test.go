@@ -61,7 +61,7 @@ func TestCollaborationToolsPreserveSourceReferencesAndOwnTheirSchemas(t *testing
 		if bytes.Contains(tool.InputSchema, []byte(`:{}`)) || bytes.Contains(tool.InputSchema, []byte(`"type":"any"`)) {
 			t.Fatalf("model-facing collaboration schema is unconstrained: %s %s", tool.Key, tool.InputSchema)
 		}
-		if (tool.Key == "agent_delegate" || tool.Key == "delegation_update") && (tool.Version != "2" || !bytes.Contains(tool.InputSchema, []byte(`"$defs"`))) {
+		if (tool.Key == "agent_delegate" || tool.Key == "delegation_update") && (tool.Version != "3" || !bytes.Contains(tool.InputSchema, []byte(`"$defs"`))) {
 			t.Fatalf("dynamic JSON contract was not versioned for %s: version=%s", tool.Key, tool.Version)
 		}
 	}
@@ -98,13 +98,14 @@ func TestDelegationToolSchemaMatchesBriefAndDeploymentBudgetValidation(t *testin
 	if err != nil {
 		t.Fatalf("bounded delegation schema does not compile: %v\n%s", err, definition.InputSchema)
 	}
-	valid := `{"agent_id":"worker-1","purpose":"Inspect SAFE-42","brief":{"version":1,"goal":"Inspect SAFE-42","deliverable":"A checklist result","audience":"The manager","constraints":["SAFE-42 only"],"completion_conditions":["Return one result"],"assumptions":[],"explicit_fields":["goal","constraints","completion_conditions"],"inferred_fields":["deliverable","audience","assumptions"]},"input":"Inspect only SAFE-42","budget":{"max_steps":4,"max_tool_calls":6,"max_output_bytes":8192,"timeout_seconds":300}}`
+	valid := `{"agent_id":"worker-1","purpose":"Inspect SAFE-42","brief":{"version":1,"goal":"Inspect SAFE-42","deliverable":"A checklist result","audience":"The manager","constraints":["SAFE-42 only"],"completion_conditions":["Return one result"],"assumptions":[],"explicit_fields":["goal","constraints","completion_conditions"]},"input":"Inspect only SAFE-42","budget":{"max_steps":4,"max_tool_calls":6,"max_output_bytes":8192,"timeout_seconds":300}}`
 	if err := toolschema.ValidateJSON(compiled, []byte(valid)); err != nil {
 		t.Fatalf("valid bounded delegation rejected: %v", err)
 	}
 	for name, invalid := range map[string]string{
-		"brief provenance value":  strings.Replace(valid, `"explicit_fields":["goal","constraints","completion_conditions"]`, `"explicit_fields":["SAFE-42"]`, 1),
-		"deployment output limit": strings.Replace(valid, `"max_output_bytes":8192`, `"max_output_bytes":20000`, 1),
+		"brief provenance value":    strings.Replace(valid, `"explicit_fields":["goal","constraints","completion_conditions"]`, `"explicit_fields":["SAFE-42"]`, 1),
+		"redundant inferred fields": strings.Replace(valid, `"explicit_fields":["goal","constraints","completion_conditions"]`, `"explicit_fields":["goal","constraints","completion_conditions"],"inferred_fields":["deliverable","audience","assumptions"]`, 1),
+		"deployment output limit":   strings.Replace(valid, `"max_output_bytes":8192`, `"max_output_bytes":20000`, 1),
 	} {
 		if err := toolschema.ValidateJSON(compiled, []byte(invalid)); err == nil {
 			t.Errorf("%s was accepted by the model-facing schema", name)
