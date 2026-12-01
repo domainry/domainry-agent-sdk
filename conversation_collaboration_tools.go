@@ -1,6 +1,7 @@
 package agentsdk
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -158,6 +159,71 @@ func ConversationCollaborationToolsForTaskBudget(limits ConversationTaskBudget) 
 	}
 	return out, nil
 }
+
+// ConversationCollaborationToolPermissionIdentity validates a runtime peer
+// tool definition and returns the stable definition used for permission and
+// transactional effect identity. A deployment may only narrow agent_delegate's
+// task budget; all other protocol fields and tools remain byte-exact.
+func ConversationCollaborationToolPermissionIdentity(definition ConversationToolDefinition) (ConversationToolDefinition, bool) {
+	for _, identity := range ConversationCollaborationTools() {
+		if identity.Key != definition.Key {
+			continue
+		}
+		expected := identity
+		if definition.Key == "agent_delegate" && !bytes.Equal(definition.InputSchema, identity.InputSchema) {
+			limits, ok := conversationDelegationTaskBudgetLimitsFromSchema(definition.InputSchema)
+			if !ok {
+				return ConversationToolDefinition{}, false
+			}
+			definitions, err := ConversationCollaborationToolsForTaskBudget(limits)
+			if err != nil {
+				return ConversationToolDefinition{}, false
+			}
+			for _, candidate := range definitions {
+				if candidate.Key == definition.Key {
+					expected = candidate
+					break
+				}
+			}
+		}
+		actualJSON, actualErr := json.Marshal(definition)
+		expectedJSON, expectedErr := json.Marshal(expected)
+		if actualErr != nil || expectedErr != nil || !bytes.Equal(actualJSON, expectedJSON) {
+			return ConversationToolDefinition{}, false
+		}
+		return identity, true
+	}
+	return ConversationToolDefinition{}, false
+}
+
+func conversationDelegationTaskBudgetLimitsFromSchema(raw json.RawMessage) (ConversationTaskBudget, bool) {
+	type maximum struct {
+		Maximum int `json:"maximum"`
+	}
+	var schema struct {
+		Properties struct {
+			Budget struct {
+				Properties struct {
+					MaxSteps       maximum `json:"max_steps"`
+					MaxToolCalls   maximum `json:"max_tool_calls"`
+					MaxOutputBytes maximum `json:"max_output_bytes"`
+					TimeoutSeconds maximum `json:"timeout_seconds"`
+				} `json:"properties"`
+			} `json:"budget"`
+		} `json:"properties"`
+	}
+	if json.Unmarshal(raw, &schema) != nil {
+		return ConversationTaskBudget{}, false
+	}
+	limits := ConversationTaskBudget{
+		MaxSteps:       schema.Properties.Budget.Properties.MaxSteps.Maximum,
+		MaxToolCalls:   schema.Properties.Budget.Properties.MaxToolCalls.Maximum,
+		MaxOutputBytes: schema.Properties.Budget.Properties.MaxOutputBytes.Maximum,
+		TimeoutSeconds: schema.Properties.Budget.Properties.TimeoutSeconds.Maximum,
+	}
+	return limits, validConversationDelegationTaskBudgetLimits(limits)
+}
+
 func buildConversationCollaborationTools() []ConversationToolDefinition {
 	type toolItem struct {
 		key, description, effect string

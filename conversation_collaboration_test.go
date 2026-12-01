@@ -114,3 +114,52 @@ func TestDelegationToolSchemaMatchesBriefAndDeploymentBudgetValidation(t *testin
 		t.Fatal("an impossible deployment task budget produced a collaboration catalog")
 	}
 }
+
+func TestCollaborationToolPermissionIdentityAcceptsOnlyCanonicalBudgetSpecialization(t *testing.T) {
+	limits := ConversationTaskBudget{MaxSteps: 4, MaxToolCalls: 6, MaxOutputBytes: 8192, TimeoutSeconds: 300}
+	definitions, err := ConversationCollaborationToolsForTaskBudget(limits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, definition := range definitions {
+		identity, ok := ConversationCollaborationToolPermissionIdentity(definition)
+		if !ok || identity.Key != definition.Key {
+			t.Fatalf("canonical runtime definition lost permission identity: %s", definition.Key)
+		}
+		if definition.Key == "agent_delegate" && bytes.Equal(identity.InputSchema, definition.InputSchema) {
+			t.Fatal("bounded execution schema replaced the stable permission identity")
+		}
+	}
+
+	var delegation ConversationToolDefinition
+	for _, definition := range definitions {
+		if definition.Key == "agent_delegate" {
+			delegation = definition
+		}
+	}
+	for name, mutate := range map[string]func(ConversationToolDefinition) ConversationToolDefinition{
+		"widened budget": func(value ConversationToolDefinition) ConversationToolDefinition {
+			value.InputSchema = bytes.Replace(value.InputSchema, []byte(`"max_steps":{"maximum":4`), []byte(`"max_steps":{"maximum":33`), 1)
+			return value
+		},
+		"changed action": func(value ConversationToolDefinition) ConversationToolDefinition {
+			value.ActionKey = "agent.conversation_tools.other"
+			return value
+		},
+		"changed effect": func(value ConversationToolDefinition) ConversationToolDefinition {
+			value.Effect = "read"
+			return value
+		},
+		"changed output": func(value ConversationToolDefinition) ConversationToolDefinition {
+			value.OutputSchema = json.RawMessage(`{"type":"string"}`)
+			return value
+		},
+	} {
+		if _, ok := ConversationCollaborationToolPermissionIdentity(mutate(delegation)); ok {
+			t.Errorf("%s retained collaboration permission identity", name)
+		}
+	}
+	if _, ok := ConversationCollaborationToolPermissionIdentity(ConversationToolDefinition{Key: "unknown"}); ok {
+		t.Fatal("unknown tool gained collaboration permission identity")
+	}
+}
