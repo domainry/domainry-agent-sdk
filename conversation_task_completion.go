@@ -3,6 +3,7 @@ package agentsdk
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -85,4 +86,48 @@ func ConversationTaskCompletionSubmitTool() ConversationToolDefinition {
 		OutputSchema:  json.RawMessage(`{"type":"object","properties":{"completion":{"type":"object"}},"required":["completion"],"additionalProperties":false}`),
 		TimeoutMillis: 10000, MaxOutputBytes: 262144,
 	}
+}
+
+// ConversationTaskCompletionSubmitToolForData binds completion_submit to the
+// exact data contract frozen on one assessed task run. An absent contract
+// removes data entirely instead of exposing an unconstrained JSON value.
+func ConversationTaskCompletionSubmitToolForData(schema json.RawMessage) (ConversationToolDefinition, error) {
+	definition := ConversationTaskCompletionSubmitTool()
+	var input map[string]any
+	if json.Unmarshal(definition.InputSchema, &input) != nil {
+		return ConversationToolDefinition{}, fmt.Errorf("completion_submit base schema is invalid")
+	}
+	properties, ok := input["properties"].(map[string]any)
+	if !ok {
+		return ConversationToolDefinition{}, fmt.Errorf("completion_submit properties are invalid")
+	}
+	required, ok := input["required"].([]any)
+	if !ok {
+		return ConversationToolDefinition{}, fmt.Errorf("completion_submit required fields are invalid")
+	}
+	if len(schema) == 0 {
+		delete(properties, "data")
+	} else {
+		var data any
+		if json.Unmarshal(schema, &data) != nil {
+			return ConversationToolDefinition{}, fmt.Errorf("completion_submit data schema is invalid")
+		}
+		properties["data"] = data
+		found := false
+		for _, value := range required {
+			if value == "data" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			input["required"] = append(required, "data")
+		}
+	}
+	raw, err := json.Marshal(input)
+	if err != nil {
+		return ConversationToolDefinition{}, fmt.Errorf("encode completion_submit schema: %w", err)
+	}
+	definition.InputSchema = raw
+	return definition, nil
 }

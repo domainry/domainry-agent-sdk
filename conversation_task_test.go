@@ -2,6 +2,7 @@ package agentsdk
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -70,6 +71,43 @@ func TestBackgroundTaskScopeAndPrompt(t *testing.T) {
 	})
 	if !strings.Contains(eventPrompt, `"event_id":"event-2"`) || !strings.Contains(eventPrompt, `"related_task_id":"task-1"`) || !strings.Contains(eventPrompt, "new successor task") || !strings.Contains(eventPrompt, "do not repeat") {
 		t.Fatalf("business-event prompt omitted immutable wake provenance: %q", eventPrompt)
+	}
+}
+
+func TestCompletionSubmitToolBindsExactDataContract(t *testing.T) {
+	schema := json.RawMessage(`{"type":"object","properties":{"status":{"const":"ready"}},"required":["status"],"additionalProperties":false}`)
+	definition, err := ConversationTaskCompletionSubmitToolForData(schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+		Required   []string                   `json:"required"`
+	}
+	var wantData, gotData any
+	if json.Unmarshal(definition.InputSchema, &input) != nil || json.Unmarshal(schema, &wantData) != nil || json.Unmarshal(input.Properties["data"], &gotData) != nil || !reflect.DeepEqual(gotData, wantData) {
+		t.Fatalf("data contract was not bound: %s", definition.InputSchema)
+	}
+	found := false
+	for _, name := range input.Required {
+		found = found || name == "data"
+	}
+	if !found {
+		t.Fatal("bound data was not required")
+	}
+	definition, err = ConversationTaskCompletionSubmitToolForData(nil)
+	input = struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+		Required   []string                   `json:"required"`
+	}{}
+	if err != nil || json.Unmarshal(definition.InputSchema, &input) != nil {
+		t.Fatal(err)
+	}
+	if _, exists := input.Properties["data"]; exists {
+		t.Fatalf("unconstrained data remained visible: %s", definition.InputSchema)
+	}
+	if _, err = ConversationTaskCompletionSubmitToolForData(json.RawMessage(`{"type":`)); err == nil {
+		t.Fatal("invalid data schema was accepted")
 	}
 }
 
