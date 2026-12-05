@@ -13,7 +13,7 @@ import (
 func TestProjectAgentTaskRunRedactsInternalState(t *testing.T) {
 	now := time.Date(2026, 8, 31, 12, 0, 0, 0, time.UTC)
 	run := agentmodel.AgentTaskRun{
-		ID: "run", WorkspaceID: "workspace", TaskKey: "review", TaskVersion: "1", Status: agentmodel.AgentTaskRunWaitingApproval,
+		ID: "run", TenantID: "tenant", TaskKey: "review", TaskVersion: "1", Status: agentmodel.AgentTaskRunWaitingApproval,
 		Input: map[string]any{"secret": "hidden"}, Output: map[string]any{"score": 90}, RawEvidenceRef: "raw-secret",
 		Identity: agentsdk.ExecutionIdentity{Execution: agentsdk.PrincipalReference{UserID: "user", RoleKey: "reviewer"}},
 		Approval: &agentmodel.AgentTaskApproval{ProposalID: "proposal", Execution: map[string]any{"action_receipt_id": "receipt"}},

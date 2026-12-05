@@ -99,7 +99,7 @@ func TestSharedProfessionalReadRPCPreservesReaderAndOriginalProvenance(t *testin
 				t.Fatal("wrong proof producer accepted")
 			}
 			for _, mutation := range []func(*sdk.ConversationAuthority){
-				func(p *sdk.ConversationAuthority) { p.WorkspaceID = "foreign" },
+				func(p *sdk.ConversationAuthority) { p.TenantID = "foreign" },
 				func(p *sdk.ConversationAuthority) { p.RuntimeID = "foreign" },
 				func(p *sdk.ConversationAuthority) { p.UserID = "" },
 				func(p *sdk.ConversationAuthority) { p.Known = false },

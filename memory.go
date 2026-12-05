@@ -99,7 +99,7 @@ func EffectiveAgentMemoryRetrievalMode(policy AgentMemoryPolicy, preference Agen
 type MemoryContextRequest struct {
 	Consumer              string                `json:"consumer"`
 	RuntimeID             string                `json:"runtime_id,omitempty"`
-	WorkspaceID           string                `json:"workspace_id"`
+	TenantID              string                `json:"tenant_id"`
 	UserID                string                `json:"user_id"`
 	RoleKey               string                `json:"role_key,omitempty"`
 	AuthorizationRevision string                `json:"authorization_revision,omitempty"`

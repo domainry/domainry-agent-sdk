@@ -11,7 +11,7 @@ const (
 	ConversationContextKindFileReference       = "file_reference"
 	ConversationContextKindHostData            = "host_data"
 
-	ConversationContextScopeWorkspace    = "workspace"
+	ConversationContextScopeTenant       = "tenant"
 	ConversationContextScopeConversation = "conversation"
 	ConversationContextScopeTask         = "task"
 
@@ -110,7 +110,7 @@ type ConversationContextWindow struct {
 }
 
 // ConversationContextSource is a read-only host boundary. Read must authorize
-// Request.Authority for its declared workspace/conversation/task scope before
+// Request.Authority for its declared tenant/conversation/task scope before
 // returning content. Authorize then rechecks access to the exact frozen
 // reference immediately before each model request. References and versions
 // never grant authority by themselves. Task-scoped sources are not called for

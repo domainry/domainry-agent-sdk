@@ -27,11 +27,11 @@ const accessCookie = "domainry_agent_access"
 
 type Options struct {
 	// CookiePrefix isolates independently deployed products on the same hostname.
-	CookiePrefix                                          string
-	Identity                                              identitysdk.Binding
-	Agent                                                 agentsdk.Binding
-	RuntimeID, WorkspaceID, ApplicationKey, Origin, Model string
-	Files                                                 fs.FS
+	CookiePrefix                                       string
+	Identity                                           identitysdk.Binding
+	Agent                                              agentsdk.Binding
+	RuntimeID, TenantID, ApplicationKey, Origin, Model string
+	Files                                              fs.FS
 	// Optional in-process host router. The mounted conversation routes still
 	// pass the browser boundary first, then retain the host's admission/audit
 	// middleware. Only the verified cookie's token is forwarded server-side.
@@ -46,8 +46,8 @@ type Options struct {
 	NavigationFiles map[string]string
 }
 
-func Scope(runtimeID, workspaceID, userID string) string {
-	raw, _ := json.Marshal([]string{runtimeID, workspaceID, userID})
+func Scope(runtimeID, tenantID, userID string) string {
+	raw, _ := json.Marshal([]string{runtimeID, tenantID, userID})
 	hash := sha256.Sum256(raw)
 	return hex.EncodeToString(hash[:])
 }
@@ -73,7 +73,7 @@ func NewHandler(options Options) (http.Handler, error) {
 		}
 	} else {
 		gateway, err := browsergateway.New(options.Identity, browsergateway.Config{
-			ApplicationKey: identitysdk.ApplicationKey(options.ApplicationKey), DefaultWorkspaceID: identitysdk.WorkspaceID(options.WorkspaceID),
+			ApplicationKey: identitysdk.ApplicationKey(options.ApplicationKey), DefaultTenantID: identitysdk.TenantID(options.TenantID),
 			Cookie: browsergateway.CookieConfig{Name: b.refreshCookie(), Path: "/auth", Secure: origin.Scheme == "https", SameSite: http.SameSiteStrictMode},
 		})
 		if err != nil {
@@ -90,11 +90,11 @@ func NewHandler(options Options) (http.Handler, error) {
 		}
 	}
 	mux.HandleFunc("GET /app/config", func(w http.ResponseWriter, r *http.Request) {
-		workspace, authentication := options.WorkspaceID, "managed"
+		tenant, authentication := options.TenantID, "managed"
 		if b.external {
-			workspace, authentication = "", "external"
+			tenant, authentication = "", "external"
 		}
-		writeJSON(w, 200, map[string]any{"mode": "identity", "authentication": authentication, "workspace_id": workspace, "runtime_id": options.RuntimeID, "modules": b.moduleOwners()})
+		writeJSON(w, 200, map[string]any{"mode": "identity", "authentication": authentication, "tenant_id": tenant, "runtime_id": options.RuntimeID, "modules": b.moduleOwners()})
 	})
 	mux.Handle("GET /app/session", b.authenticated(false, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		identity, _ := identitysdk.RequestIdentityFromContext(r.Context())
@@ -105,7 +105,7 @@ func NewHandler(options Options) (http.Handler, error) {
 				ready = status.ConversationReady(r.Context()) == nil
 			}
 		}
-		writeJSON(w, 200, map[string]any{"mode": "identity", "runtime_id": options.RuntimeID, "workspace_id": p.WorkspaceID, "user_id": p.UserID, "name": p.User.Name, "scope": Scope(options.RuntimeID, p.WorkspaceID, p.UserID), "must_change_password": p.MustChangePassword, "ready": ready, "model": options.Model, "modules": b.moduleOwners()})
+		writeJSON(w, 200, map[string]any{"mode": "identity", "runtime_id": options.RuntimeID, "tenant_id": p.TenantID, "user_id": p.UserID, "name": p.User.Name, "scope": Scope(options.RuntimeID, p.TenantID, p.UserID), "must_change_password": p.MustChangePassword, "ready": ready, "model": options.Model, "modules": b.moduleOwners()})
 	})))
 	provider, ok := options.Agent.(modulehttp.Provider)
 	if !ok {
@@ -173,7 +173,7 @@ func (b *boundary) forwardConversation(w http.ResponseWriter, r *http.Request) {
 	// SDK authentication middleware: it must resolve the verified credential.
 	forward := r.Clone(identitysdk.WithRequestIdentity(r.Context(), identitysdk.RequestIdentity{}))
 	forward.Header.Set("Authorization", "Bearer "+identity.AccessToken)
-	forward.Header.Set("X-Workspace-ID", identity.Principal.WorkspaceID)
+	forward.Header.Set("X-Tenant-ID", identity.Principal.TenantID)
 	if !b.external {
 		forward.Header.Del("Cookie")
 	}
@@ -205,13 +205,13 @@ func (b *boundary) identity(r *http.Request) (identitysdk.RequestIdentity, error
 	if err != nil {
 		return result, err
 	}
-	if session.WorkspaceID != identitysdk.WorkspaceID(b.options.WorkspaceID) || session.SubjectID == "" || session.User.UserID != string(session.SubjectID) || session.WorkspaceID != verified.WorkspaceID || session.SubjectID != verified.SubjectID {
+	if session.TenantID != identitysdk.TenantID(b.options.TenantID) || session.SubjectID == "" || session.User.UserID != string(session.SubjectID) || session.TenantID != verified.TenantID || session.SubjectID != verified.SubjectID {
 		return result, errors.New("Identity session scope mismatch")
 	}
 	// This projection is sufficient for browser owner/scope checks. Tool and
 	// interaction permissions are checked by their services; a mounted host
 	// router authenticates the credential to obtain its full access bundle.
-	result = identitysdk.RequestIdentity{AccessToken: cookie.Value, Principal: identitysdk.Principal{Known: true, WorkspaceID: string(session.WorkspaceID), UserID: string(session.SubjectID), RoleKey: session.DefaultRole, User: session.User, MustChangePassword: session.MustChangePassword}}
+	result = identitysdk.RequestIdentity{AccessToken: cookie.Value, Principal: identitysdk.Principal{Known: true, TenantID: string(session.TenantID), UserID: string(session.SubjectID), RoleKey: session.DefaultRole, User: session.User, MustChangePassword: session.MustChangePassword}}
 	return result, nil
 }
 
@@ -233,7 +233,7 @@ func (b *boundary) authenticated(requireScope bool, next http.Handler) http.Hand
 			if stream {
 				scope = r.URL.Query().Get("scope")
 			}
-			if scope != Scope(b.options.RuntimeID, p.WorkspaceID, p.UserID) {
+			if scope != Scope(b.options.RuntimeID, p.TenantID, p.UserID) {
 				writeCode(w, r, 409, "agent.web.identity_changed")
 				return
 			}
@@ -246,7 +246,7 @@ func (b *boundary) authenticated(requireScope bool, next http.Handler) http.Hand
 					if current.Principal.MustChangePassword {
 						return errors.New("password change required")
 					}
-					if current.Principal.WorkspaceID != p.WorkspaceID || current.Principal.UserID != p.UserID {
+					if current.Principal.TenantID != p.TenantID || current.Principal.UserID != p.UserID {
 						return errors.New("session owner changed")
 					}
 					return nil

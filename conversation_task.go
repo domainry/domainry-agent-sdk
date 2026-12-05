@@ -315,9 +315,9 @@ type ConversationTaskBusinessEvent struct {
 }
 
 type ConversationBusinessEventExecutionIdentity struct {
-	WorkspaceID string `json:"workspace_id"`
-	UserID      string `json:"user_id"`
-	RoleKey     string `json:"role_key,omitempty"`
+	TenantID string `json:"tenant_id"`
+	UserID   string `json:"user_id"`
+	RoleKey  string `json:"role_key,omitempty"`
 }
 
 type BusinessEventConversationTaskRequest struct {

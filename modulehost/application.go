@@ -13,7 +13,7 @@ import (
 // objects or imports Runtime implementation packages.
 type Principal struct {
 	Known                 bool
-	WorkspaceID           string
+	TenantID              string
 	UserID                string
 	RoleKey               string
 	AuthorizationRevision string
@@ -32,7 +32,7 @@ func (p Principal) HasAuthorizedAction(actionKey string) bool {
 
 func (p Principal) Reference() agentsdk.PrincipalReference {
 	return agentsdk.PrincipalReference{
-		WorkspaceID:           p.WorkspaceID,
+		TenantID:              p.TenantID,
 		UserID:                p.UserID,
 		RoleKey:               p.RoleKey,
 		AuthorizationRevision: p.AuthorizationRevision,
@@ -151,10 +151,10 @@ type InteractiveHost interface {
 // authorization used by an Agent-owned asynchronous task. It is deliberately
 // independent of Runtime workflow and application types.
 type TaskAuthorizationRequest struct {
-	TaskRunID, WorkspaceID, ProcessID, NodeInstanceID string
-	TaskKey, TaskVersion                              string
-	Identity                                          agentsdk.ExecutionIdentity
-	PreviousEvidence                                  []agentmodel.AgentAuthorizationEvidence
+	TaskRunID, TenantID, ProcessID, NodeInstanceID string
+	TaskKey, TaskVersion                           string
+	Identity                                       agentsdk.ExecutionIdentity
+	PreviousEvidence                               []agentmodel.AgentAuthorizationEvidence
 }
 
 type TaskAuthorization struct {
@@ -169,20 +169,20 @@ type TaskAuthorization struct {
 }
 
 type TaskCredentialRequest struct {
-	WorkspaceID, ProcessID, TaskRunID string
-	Principal                         Principal
-	AllowedTools                      []string
-	TTLSeconds                        int
+	TenantID, ProcessID, TaskRunID string
+	Principal                      Principal
+	AllowedTools                   []string
+	TTLSeconds                     int
 }
 
 type TaskToolRequest struct {
-	Credential, WorkspaceID, ProcessID, TaskRunID string
-	Owner                                         string
-	FencingToken                                  int64
-	Identity                                      agentsdk.ExecutionIdentity
-	TaskKey, TaskVersion, Tool, IdempotencyKey    string
-	Input                                         map[string]any
-	PreviousEvidence                              []agentmodel.AgentAuthorizationEvidence
+	Credential, TenantID, ProcessID, TaskRunID string
+	Owner                                      string
+	FencingToken                               int64
+	Identity                                   agentsdk.ExecutionIdentity
+	TaskKey, TaskVersion, Tool, IdempotencyKey string
+	Input                                      map[string]any
+	PreviousEvidence                           []agentmodel.AgentAuthorizationEvidence
 }
 
 type TaskToolResult struct {
@@ -198,13 +198,13 @@ type TaskToolResult struct {
 // host decides what may be persisted or shown to an operator. Raw provider
 // reasoning is deliberately not part of this contract.
 type TaskRuntimeEvent struct {
-	WorkspaceID, TaskRunID, ProcessID, NodeInstanceID string
-	TaskKey, TaskVersion, IdempotencyKey              string
-	Type, Status, FinishReason                        string
-	Step                                              int
-	Tool, CallID                                      string
-	Input                                             map[string]any
-	Output                                            any
+	TenantID, TaskRunID, ProcessID, NodeInstanceID string
+	TaskKey, TaskVersion, IdempotencyKey           string
+	Type, Status, FinishReason                     string
+	Step                                           int
+	Tool, CallID                                   string
+	Input                                          map[string]any
+	Output                                         any
 	// Offset and Delta carry bounded, operator-visible incremental output.
 	// They never contain provider reasoning. Offset counts UTF-8 bytes within
 	// the current model text or tool output stream.
@@ -241,14 +241,14 @@ type TaskRuntimeEventHost interface {
 // WorkflowTaskCompletion is a one-way asynchronous result notification from
 // Agent to Runtime. Runtime never calls back into Agent while committing it.
 type WorkflowTaskCompletion struct {
-	WorkspaceID, TaskRunID, ProcessID, NodeInstanceID string
-	TaskKey, TaskVersion                              string
-	Identity                                          agentsdk.ExecutionIdentity
-	Status                                            string
-	Outcome                                           string
-	Output                                            map[string]any
-	ErrorCode                                         string
-	Evidence                                          agentmodel.AgentTaskExecutionEvidence
+	TenantID, TaskRunID, ProcessID, NodeInstanceID string
+	TaskKey, TaskVersion                           string
+	Identity                                       agentsdk.ExecutionIdentity
+	Status                                         string
+	Outcome                                        string
+	Output                                         map[string]any
+	ErrorCode                                      string
+	Evidence                                       agentmodel.AgentTaskExecutionEvidence
 }
 
 type TaskHost interface {

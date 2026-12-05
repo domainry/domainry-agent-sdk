@@ -38,7 +38,7 @@ func sharedResultReadOperation(operation string) bool {
 }
 
 func validSharedProducer(producer, reader sdk.ConversationAuthority) bool {
-	return validAuthority(producer, Scope{RuntimeID: reader.RuntimeID, WorkspaceID: reader.WorkspaceID})
+	return validAuthority(producer, Scope{RuntimeID: reader.RuntimeID, TenantID: reader.TenantID})
 }
 
 func dispatchSharedResultRead(ctx context.Context, backend Backend, in request) (any, error) {

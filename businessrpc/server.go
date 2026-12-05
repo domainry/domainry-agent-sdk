@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"strings"
 	"time"
 
 	sdk "github.com/domainry/domainry-agent-sdk"
@@ -72,12 +73,12 @@ func NewHandler(o ServerOptions) (http.Handler, error) {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 65*time.Second)
 		defer cancel()
-		allowed, err := o.Backend.AuthorizeConversationExecution(ctx, sdk.ConversationExecutionAuthorizationRequest{Authority: in.Authority, Stage: "tool"})
+		authorization, err := o.Backend.AuthorizeConversationExecution(ctx, sdk.ConversationExecutionAuthorizationRequest{Authority: in.Authority, Stage: "tool"})
 		if err != nil {
 			writeFailure(w, err)
 			return
 		}
-		if !allowed {
+		if !authorization.Granted || strings.TrimSpace(authorization.Revision) == "" {
 			writeFailure(w, failure("forbidden"))
 			return
 		}

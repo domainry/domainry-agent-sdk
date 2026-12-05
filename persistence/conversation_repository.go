@@ -15,7 +15,7 @@ type ConversationDeletionRepository interface {
 }
 
 // ConversationCapacityRepository is an optional owner port configured before
-// workers start. Implementations serialize workspace admission and keep all
+// workers start. Implementations serialize tenant admission and keep all
 // quota decisions inside the transaction that changes queue state.
 type ConversationCapacityRepository interface {
 	ConfigureConversationExecutionLimits(agentsdk.ConversationExecutionLimits) error
@@ -33,7 +33,7 @@ type ConversationClaim struct {
 }
 
 // Repository methods are atomic owner operations, not a remote mutation bridge
-// into Runtime business transactions. All rows include the runtime/workspace/user scope.
+// into Runtime business transactions. All rows include the runtime/tenant/user scope.
 type ConversationRepository interface {
 	Ready(context.Context) error
 	Create(context.Context, agentsdk.ConversationCreate, agentsdk.ConversationAuthority) (agentsdk.Conversation, error)

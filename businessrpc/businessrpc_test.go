@@ -16,8 +16,8 @@ import (
 	sdk "github.com/domainry/domainry-agent-sdk"
 )
 
-var testScope = Scope{RuntimeID: "runtime-a", WorkspaceID: "workspace-a", ApplicationKey: "business-app", IdentityIssuer: "https://identity.example.test"}
-var testAuthority = sdk.ConversationAuthority{Known: true, RuntimeID: "runtime-a", WorkspaceID: "workspace-a", UserID: "reader-a", RoleKey: "reader"}
+var testScope = Scope{RuntimeID: "runtime-a", TenantID: "tenant-a", ApplicationKey: "business-app", IdentityIssuer: "https://identity.example.test"}
+var testAuthority = sdk.ConversationAuthority{Known: true, RuntimeID: "runtime-a", TenantID: "tenant-a", UserID: "reader-a", RoleKey: "reader"}
 
 const testToken = "private-test-business-service-token"
 const testSource = "business-source-a"
@@ -41,9 +41,9 @@ func newBackend() *backendFixture {
 func (b *backendFixture) hit(key string)                 { b.mu.Lock(); b.calls[key]++; b.mu.Unlock() }
 func (b *backendFixture) count(key string) int           { b.mu.Lock(); defer b.mu.Unlock(); return b.calls[key] }
 func (b *backendFixture) BusinessSourceIdentity() string { return testSource }
-func (b *backendFixture) AuthorizeConversationExecution(context.Context, sdk.ConversationExecutionAuthorizationRequest) (bool, error) {
+func (b *backendFixture) AuthorizeConversationExecution(context.Context, sdk.ConversationExecutionAuthorizationRequest) (sdk.ConversationExecutionAuthorization, error) {
 	b.hit("identity")
-	return b.active.Load(), nil
+	return sdk.ConversationExecutionAuthorization{Granted: b.active.Load(), Revision: "fixture-authorization-v1"}, nil
 }
 func (b *backendFixture) AuthorizeConversationTool(_ context.Context, r sdk.ConversationToolRequest) (sdk.ConversationToolAuthorization, error) {
 	b.hit("tool")
@@ -257,9 +257,9 @@ func TestCurrentPolicyAndTransportAdmission(t *testing.T) {
 	}
 	b.active.Store(true)
 	other := a
-	other.WorkspaceID = "other"
+	other.TenantID = "other"
 	if _, err := c.GetBusinessRecord(t.Context(), sdk.ConversationBusinessGet{}, other); err == nil {
-		t.Fatal("cross workspace accepted")
+		t.Fatal("cross tenant accepted")
 	}
 	req := request{Descriptor: c.descriptor, Operation: "get", Authority: a, Payload: json.RawMessage(`{}`)}
 	direct := func(in request, token string, status int) {
@@ -427,10 +427,9 @@ func TestContractAndConfigurationFailBeforeIO(t *testing.T) {
 	// contract carries those receipts without moving authorization into Agent.
 	// Tool progress can mark a declared conditional stage as optional so product
 	// extensions do not need to report work that their branch did not perform.
-	// v2 also removes generic correlation IDs from Agent and Report DTOs. Those
-	// DTO shapes are part of this descriptor, so the coordinated SDK sources must
-	// produce this hash before either side can accept the protocol.
-	const expected = "5a965419dc79ea87255714f92f5f5d259be72c214417ed49e8cdbb1f49ab3ca3"
+	// v3 renames the isolation boundary from Workspace to Tenant. The DTO shapes
+	// are part of this descriptor, so clients and servers must update together.
+	const expected = "951eebd52d1894a027fba0e695a2d79b071fb72fc505de1c36bb3499b3ebf6cc"
 	if ContractSHA256() != expected {
 		t.Fatalf("public contract changed without compatibility review: %s", ContractSHA256())
 	}

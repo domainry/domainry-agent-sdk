@@ -57,9 +57,9 @@ func TestBusinessResultReadRPCPreservesEvidenceWithoutToolGrant(t *testing.T) {
 	b.denied.Store(false)
 	before := b.count("result_read")
 	foreign := testAuthority
-	foreign.WorkspaceID = "other"
+	foreign.TenantID = "other"
 	if err := c.AuthorizeBusinessResultRead(t.Context(), b.e, foreign); err == nil || b.count("result_read") != before {
-		t.Fatal("foreign workspace reached owner")
+		t.Fatal("foreign tenant reached owner")
 	}
 	b.active.Store(false)
 	if err := c.AuthorizeBusinessResultRead(t.Context(), b.e, testAuthority); err == nil || b.count("result_read") != before {

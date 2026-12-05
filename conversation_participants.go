@@ -32,7 +32,7 @@ func ConversationParticipantOperations() []string {
 // Identity permission. That permission must still be checked by the host.
 func ParticipantPublisherVerified(grant ConversationDelegationParticipant, owner string, reader ConversationAuthority) bool {
 	p := grant.Publisher
-	return grant.Revision > 0 && p != nil && p.Known && p.UserID == owner && p.RuntimeID == reader.RuntimeID && p.WorkspaceID == reader.WorkspaceID && p.RoleKey != "" && len(p.RoleKey) <= 255 && strings.TrimSpace(p.RoleKey) == p.RoleKey && !strings.ContainsAny(p.RoleKey, "\x00\r\n\t")
+	return grant.Revision > 0 && p != nil && p.Known && p.UserID == owner && p.RuntimeID == reader.RuntimeID && p.TenantID == reader.TenantID && p.RoleKey != "" && len(p.RoleKey) <= 255 && strings.TrimSpace(p.RoleKey) == p.RoleKey && !strings.ContainsAny(p.RoleKey, "\x00\r\n\t")
 }
 
 // ParticipantGrantNeedsPublication distinguishes newly shared access from

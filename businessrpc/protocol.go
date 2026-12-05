@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	ProtocolVersion  = "domainry-agent-business-host-v2"
+	ProtocolVersion  = "domainry-agent-business-host-v3"
 	CapabilitiesPath = "/_domainry/agent-business/v1/capabilities"
 	CallPath         = "/_domainry/agent-business/v1/call"
 	MaxRequestBytes  = 1 << 20
@@ -39,7 +39,7 @@ type Backend interface {
 
 type Scope struct {
 	RuntimeID      string `json:"runtime_id"`
-	WorkspaceID    string `json:"workspace_id"`
+	TenantID       string `json:"tenant_id"`
 	ApplicationKey string `json:"application_key"`
 	IdentityIssuer string `json:"identity_issuer"`
 }
@@ -55,6 +55,7 @@ type request struct {
 	Authority  sdk.ConversationAuthority `json:"authority"`
 	Payload    json.RawMessage           `json:"payload"`
 }
+
 type response struct {
 	Data  json.RawMessage `json:"data,omitempty"`
 	Error *wireError      `json:"error,omitempty"`
@@ -177,10 +178,10 @@ func canonical(s string, max int) bool {
 	return true
 }
 func (s Scope) valid() bool {
-	return canonical(s.RuntimeID, 256) && canonical(s.WorkspaceID, 256) && canonical(s.ApplicationKey, 256) && canonical(s.IdentityIssuer, 2048)
+	return canonical(s.RuntimeID, 256) && canonical(s.TenantID, 256) && canonical(s.ApplicationKey, 256) && canonical(s.IdentityIssuer, 2048)
 }
 func validAuthority(a sdk.ConversationAuthority, s Scope) bool {
-	return a.Known && a.RuntimeID == s.RuntimeID && a.WorkspaceID == s.WorkspaceID && canonical(a.UserID, 256) && (a.RoleKey == "" || canonical(a.RoleKey, 256))
+	return a.Known && a.RuntimeID == s.RuntimeID && a.TenantID == s.TenantID && canonical(a.UserID, 256) && (a.RoleKey == "" || canonical(a.RoleKey, 256))
 }
 func newDescriptor(scope Scope, source string) Descriptor {
 	return Descriptor{ProtocolVersion: ProtocolVersion, ContractSHA256: ContractSHA256(), Scope: scope, SourceIdentity: source}

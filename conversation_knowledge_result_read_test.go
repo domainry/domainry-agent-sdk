@@ -34,7 +34,7 @@ func (p *oldKnowledgeReadProbe) AuthorizeKnowledgeResultRead(_ context.Context, 
 }
 
 func TestSharedKnowledgeReadPreservesAuthorityAndPrivateSourceBoundary(t *testing.T) {
-	reader := ConversationAuthority{Known: true, RuntimeID: "runtime", WorkspaceID: "workspace", UserID: "reader", RoleKey: "read-only"}
+	reader := ConversationAuthority{Known: true, RuntimeID: "runtime", TenantID: "tenant", UserID: "reader", RoleKey: "read-only"}
 	producer := reader
 	producer.UserID, producer.RoleKey = "producer", "professional"
 	p := &sharedKnowledgeReadProbe{reader: reader, producer: producer}
@@ -42,15 +42,15 @@ func TestSharedKnowledgeReadPreservesAuthorityAndPrivateSourceBoundary(t *testin
 	if err := AuthorizeSharedKnowledgeResultRead(t.Context(), p, saved, reader, producer); err != nil || p.calls != 1 {
 		t.Fatal(err, p.calls)
 	}
-	for _, invalid := range []string{"unknown", "runtime", "workspace", "user", "private-result", "private-citation"} {
+	for _, invalid := range []string{"unknown", "runtime", "tenant", "user", "private-result", "private-citation"} {
 		bad, a := saved, reader
 		switch invalid {
 		case "unknown":
 			a.Known = false
 		case "runtime":
 			a.RuntimeID = "foreign"
-		case "workspace":
-			a.WorkspaceID = "foreign"
+		case "tenant":
+			a.TenantID = "foreign"
 		case "user":
 			a.UserID = ""
 		case "private-result":

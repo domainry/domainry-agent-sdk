@@ -47,10 +47,10 @@ persistence authority.
 `KnowledgeLibraryService` optionally manages a unique personal library and
 shared libraries with reader/editor/manager memberships. Hosts inject a
 `KnowledgeLibraryAuthorizer` for live Identity action checks and validation of
-active workspace users. The repository independently enforces current library
+active tenant users. The repository independently enforces current library
 membership and serializes settings/member mutations with the expected library
 revision, preserving at least one manager. Libraries belong to the trusted
-Runtime/Workspace; personal libraries never accept other members. These seven
+Runtime/Tenant; personal libraries never accept other members. These seven
 management operations are HTTP/SDK capabilities, not model tools. Library
 creation does not bind a remote source, upload documents, or change existing
 knowledge-search permissions; document ownership and indexing use the separate
@@ -71,7 +71,7 @@ a binding's presence only, not remote availability or indexing completion.
 `KnowledgeDocumentService` exposes library document upload/list/get/download/delete
 via Module HTTP and the SaaS SDK, with separate `KnowledgeDocumentPermission`
 actions and current library role checks. `KnowledgeDocumentStorage` binds immutable
-originals to Runtime/Workspace/Library, independently of uploader membership.
+originals to Runtime/Tenant/Library, independently of uploader membership.
 `ManagedKnowledgeDocumentSource` adds explicit passage projection and a stable
 physical source identity; implementations must exclude unmapped response fields.
 Host activation is explicit, requires a dedicated source and persistent management
@@ -217,7 +217,7 @@ tool switches. Agent filters the authorized host catalog through this policy
 before freezing each model step, checks it again after concrete authorization,
 and prevents disconnected business/knowledge sources from being called during
 historical-result revalidation. Return true only for enabled tools with usable
-connections in the supplied runtime/workspace/user scope, including explicit
+connections in the supplied runtime/tenant/user scope, including explicit
 true for local tools. Return false for disabled, disconnected, expired or
 unknown state; errors fail closed with a sanitized public code. Checks have a
 bounded context and must not refresh credentials or perform tool effects.
@@ -346,7 +346,7 @@ The optional `businessrpc` package transports the existing complete business-hos
 profile over bounded, authenticated HTTP. It does not implement records, actions,
 workflows, reports, confirmation storage or retries. `NewHandler` requires a host
 that re-resolves current Identity and tool access; each service credential is
-pinned to one runtime, workspace, Identity application and Identity issuer. `Open` verifies the
+pinned to one runtime, tenant, Identity application and Identity issuer. `Open` verifies the
 expected source identity and `ContractSHA256()` before exposing a client; every
 request carries the immutable binding. Both deployments must use the same trusted
 Identity domain, with `Scope.IdentityIssuer` supplied from the actual Identity

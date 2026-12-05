@@ -19,7 +19,7 @@ func TestAgentContractsStrictDecodeRejectsSemanticAndStructuralEscalation(t *tes
 		{name: "outcome", raw: `{"side_effect_mode":"analysis_only","allowed_outcomes":["admin"]}`, out: &AgentTaskDefinition{}, want: "unsupported Agent Task outcome"},
 		{name: "task privilege field", raw: `{"side_effect_mode":"analysis_only","allowed_outcomes":["success"],"run_as":"admin"}`, out: &AgentTaskDefinition{}, want: "unknown field"},
 		{name: "context hint", raw: `{"allowed_hint_fields":["principal"]}`, out: &GlobalAgentContextContract{}, want: "unsupported Global Agent context hint"},
-		{name: "context privilege field", raw: `{"allowed_hint_fields":["route_key"],"workspace_id":"other"}`, out: &GlobalAgentContextContract{}, want: "unknown field"},
+		{name: "context privilege field", raw: `{"allowed_hint_fields":["route_key"],"tenant_id":"other"}`, out: &GlobalAgentContextContract{}, want: "unknown field"},
 		{name: "route type", raw: `{"allowed_route_types":["admin"]}`, out: &AgentRoutingContract{}, want: "unsupported Agent route type"},
 		{name: "routing privilege field", raw: `{"allowed_route_types":["agent_task"],"allowed_roles":["admin"]}`, out: &AgentRoutingContract{}, want: "unknown field"},
 		{name: "handoff route", raw: `{"route_type":"interactive_query"}`, out: &InteractiveAgentHandoff{}, want: "unsupported durable handoff route_type"},

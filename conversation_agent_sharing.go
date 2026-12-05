@@ -6,13 +6,13 @@ import "context"
 // permissions authorize a task. It is independent of the Agent configuration
 // owner. Roles and access bundles are resolved afresh, never copied into it.
 type ConversationExecutionSubject struct {
-	RuntimeID   string `json:"runtime_id"`
-	WorkspaceID string `json:"workspace_id"`
-	UserID      string `json:"user_id"`
+	RuntimeID string `json:"runtime_id"`
+	TenantID  string `json:"tenant_id"`
+	UserID    string `json:"user_id"`
 }
 
 // ConversationAgentSubjectValidator validates current, active membership in
-// the caller's workspace. The service separately authorizes configuration,
+// the caller's tenant. The service separately authorizes configuration,
 // sharing and use, and the repository checks explicit Agent sharing grants.
 // This port cannot select an execution principal or grant source data access.
 type ConversationAgentSubjectValidator interface {

@@ -3,9 +3,9 @@ package agentsdk
 import "context"
 
 type AgentAuthority struct {
-	WorkspaceID string `json:"workspace_id"`
-	UserID      string `json:"user_id,omitempty"`
-	RoleKey     string `json:"role_key,omitempty"`
+	TenantID string `json:"tenant_id"`
+	UserID   string `json:"user_id,omitempty"`
+	RoleKey  string `json:"role_key,omitempty"`
 }
 
 type AgentSession struct {
@@ -14,7 +14,7 @@ type AgentSession struct {
 	Title             string         `json:"title"`
 	LastSummary       string         `json:"last_summary,omitempty"`
 	Mode              string         `json:"mode,omitempty"`
-	WorkspaceID       string         `json:"workspace_id,omitempty"`
+	TenantID          string         `json:"tenant_id,omitempty"`
 	ObjectKey         string         `json:"object_key,omitempty"`
 	RecordID          string         `json:"record_id,omitempty"`
 	UserID            string         `json:"user_id,omitempty"`
@@ -51,7 +51,7 @@ type AgentProposal struct {
 	Source         string         `json:"source,omitempty"`
 	Reference      string         `json:"reference,omitempty"`
 	Actor          string         `json:"actor,omitempty"`
-	WorkspaceID    string         `json:"workspace_id,omitempty"`
+	TenantID       string         `json:"tenant_id,omitempty"`
 	UserID         string         `json:"user_id,omitempty"`
 	Role           string         `json:"role,omitempty"`
 	Proposed       map[string]any `json:"proposed,omitempty"`

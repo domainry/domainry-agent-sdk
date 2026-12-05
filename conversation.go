@@ -2,8 +2,9 @@ package agentsdk
 
 import (
 	"context"
-	toolsdk "github.com/domainry/domainry-tools-sdk"
 	"time"
+
+	toolsdk "github.com/domainry/domainry-tools-sdk"
 )
 
 // Conversation is the durable chat capability, with an optional execution port. It is independent of
@@ -25,6 +26,9 @@ const (
 	ConversationCompactionKindExecutionContext = "execution_context"
 )
 
+// ConversationAuthority is the single authenticated Enterprise scope shared
+// by conversation and tool boundaries. The pinned Tools SDK contract is
+// Tenant-only; it contains no Workspace compatibility field.
 type ConversationAuthority = toolsdk.Authority
 
 type Conversation struct {
@@ -37,7 +41,7 @@ type Conversation struct {
 	TitleOrigin      string                      `json:"title_origin"`
 	TitleStatus      string                      `json:"title_status"`
 	RuntimeID        string                      `json:"runtime_id"`
-	WorkspaceID      string                      `json:"workspace_id"`
+	TenantID         string                      `json:"tenant_id"`
 	UserID           string                      `json:"user_id"`
 	Archived         bool                        `json:"archived"`
 	MemoryEnabled    bool                        `json:"memory_enabled"`
@@ -175,22 +179,22 @@ type ConversationCompactionNotice struct {
 }
 
 // ConversationExecutionLimits are deployment-owned admission limits. Agent
-// persistence applies them atomically for the exact runtime/workspace/user
+// persistence applies them atomically for the exact runtime/tenant/user
 // scope; callers cannot select a different scope through request payloads.
 type ConversationExecutionLimits struct {
-	MaxQueuedPerUser       int `json:"max_queued_per_user"`
-	MaxQueuedPerWorkspace  int `json:"max_queued_per_workspace"`
-	MaxRunningPerUser      int `json:"max_running_per_user"`
-	MaxRunningPerWorkspace int `json:"max_running_per_workspace"`
+	MaxQueuedPerUser    int `json:"max_queued_per_user"`
+	MaxQueuedPerTenant  int `json:"max_queued_per_tenant"`
+	MaxRunningPerUser   int `json:"max_running_per_user"`
+	MaxRunningPerTenant int `json:"max_running_per_tenant"`
 }
 
 // ConversationExecutionCapacity is a current aggregate. It contains counts
 // only and does not expose another user's runs or task contents.
 type ConversationExecutionCapacity struct {
-	UserQueued       int `json:"user_queued"`
-	WorkspaceQueued  int `json:"workspace_queued"`
-	UserRunning      int `json:"user_running"`
-	WorkspaceRunning int `json:"workspace_running"`
+	UserQueued    int `json:"user_queued"`
+	TenantQueued  int `json:"tenant_queued"`
+	UserRunning   int `json:"user_running"`
+	TenantRunning int `json:"tenant_running"`
 }
 
 type ConversationRunAuditEvent struct {
@@ -276,14 +280,14 @@ const (
 	ConversationMemoryKindProjectFact    = "project_fact"
 	ConversationMemoryKindTaskContext    = "task_context"
 
-	ConversationMemoryScopeWorkspace    = "workspace"
+	ConversationMemoryScopeTenant       = "tenant"
 	ConversationMemoryScopeProject      = "project"
 	ConversationMemoryScopeConversation = "conversation"
 	ConversationMemoryScopeTask         = "task"
 )
 
 // ConversationMemoryScope controls where a saved memory may be recalled.
-// Workspace scope is still bounded by the authenticated runtime/workspace/user
+// Tenant scope is still bounded by the authenticated runtime/tenant/user
 // owner key. Conversation and task scopes must identify an owned resource.
 type ConversationMemoryScope struct {
 	Kind           string `json:"kind"`

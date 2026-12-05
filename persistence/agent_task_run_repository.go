@@ -13,7 +13,7 @@ var ErrSystemScopeRequired = errors.New("Agent system scope is required")
 
 const AgentSystemScopeKindGlobal = "agent_global"
 
-// SystemScope is Agent-owned worker authority for payload-free cross-workspace
+// SystemScope is Agent-owned worker authority for payload-free cross-tenant
 // task discovery. It never carries a Runtime principal or grants host effects;
 // those are reauthorized separately through TaskHost after a fenced claim.
 type SystemScope struct {
@@ -52,21 +52,21 @@ type AgentTaskHeartbeatResult struct {
 }
 
 type AgentToolCallStart struct {
-	WorkspaceID, ProcessID, TaskRunID, Tool, InputHash string
-	Owner                                              string
-	FencingToken                                       int64
-	MaxToolCalls                                       int
-	CostUnits, MaxCostUnits                            int
-	Authorization                                      agentmodel.AgentAuthorizationEvidence
+	TenantID, ProcessID, TaskRunID, Tool, InputHash string
+	Owner                                           string
+	FencingToken                                    int64
+	MaxToolCalls                                    int
+	CostUnits, MaxCostUnits                         int
+	Authorization                                   agentmodel.AgentAuthorizationEvidence
 }
 
 type AgentToolCallFinish struct {
-	Knowledge                                          *agentmodel.AgentTaskKnowledgeEvidence
-	WorkspaceID, TaskRunID, CallRef, Status, ErrorCode string
-	Owner                                              string
-	FencingToken                                       int64
-	Evidence                                           map[string]any
-	Authorization                                      agentmodel.AgentAuthorizationEvidence
+	Knowledge                                       *agentmodel.AgentTaskKnowledgeEvidence
+	TenantID, TaskRunID, CallRef, Status, ErrorCode string
+	Owner                                           string
+	FencingToken                                    int64
+	Evidence                                        map[string]any
+	Authorization                                   agentmodel.AgentAuthorizationEvidence
 }
 
 type AgentToolCallLedger interface {

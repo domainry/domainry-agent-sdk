@@ -13,7 +13,7 @@ type ConversationAttachmentKnowledge interface {
 }
 
 // ConversationAttachmentPermissionScope is resolved from the live Identity
-// principal. User and workspace identities come from ConversationAuthority;
+// principal. User and tenant identities come from ConversationAuthority;
 // OrganizationIDs contains every current organization scope the principal may
 // use for KB reads. Raw values never leave the trusted host boundary.
 type ConversationAttachmentPermissionScope struct {
@@ -37,8 +37,8 @@ type ConversationAttachmentKnowledgeScope struct {
 }
 
 type ConversationAttachmentKnowledgeBinding struct {
-	WorkspaceID string
-	Knowledge   ConversationAttachmentKnowledge
+	TenantID  string
+	Knowledge ConversationAttachmentKnowledge
 }
 
 // Indexing is an explicit file-management action, separate from uploading an

@@ -23,7 +23,7 @@ type KnowledgeSharedExtractionContentSource interface {
 }
 
 func validSharedKnowledgeRead(saved ConversationKnowledgeResult, reader, producer ConversationAuthority) bool {
-	if !reader.Known || !producer.Known || reader.RuntimeID == "" || reader.WorkspaceID == "" || reader.UserID == "" || producer.RuntimeID != reader.RuntimeID || producer.WorkspaceID != reader.WorkspaceID || producer.UserID == "" || saved.ConversationID != "" {
+	if !reader.Known || !producer.Known || reader.RuntimeID == "" || reader.TenantID == "" || reader.UserID == "" || producer.RuntimeID != reader.RuntimeID || producer.TenantID != reader.TenantID || producer.UserID == "" || saved.ConversationID != "" {
 		return false
 	}
 	for _, citation := range saved.Citations {

@@ -123,7 +123,7 @@ type AgentTaskOperationEvidence struct {
 
 type AgentTaskRun struct {
 	ID                 string                          `json:"id"`
-	WorkspaceID        string                          `json:"workspace_id"`
+	TenantID           string                          `json:"tenant_id"`
 	ProcessID          string                          `json:"process_id,omitempty"`
 	NodeInstanceID     string                          `json:"node_instance_id,omitempty"`
 	InteractiveRunID   string                          `json:"interactive_run_id,omitempty"`
@@ -163,5 +163,5 @@ type AgentTaskRun struct {
 }
 
 func (run AgentTaskRun) ValidForCreate() bool {
-	return strings.TrimSpace(run.ID) != "" && strings.TrimSpace(run.WorkspaceID) != "" && strings.TrimSpace(run.TaskKey) != "" && strings.TrimSpace(run.TaskVersion) != "" && strings.TrimSpace(run.IdempotencyKey) != "" && run.Status == AgentTaskRunPending && run.MaxAttempts > 0 && run.Attempt == 0 && !run.CreatedAt.IsZero()
+	return strings.TrimSpace(run.ID) != "" && strings.TrimSpace(run.TenantID) != "" && strings.TrimSpace(run.TaskKey) != "" && strings.TrimSpace(run.TaskVersion) != "" && strings.TrimSpace(run.IdempotencyKey) != "" && run.Status == AgentTaskRunPending && run.MaxAttempts > 0 && run.Attempt == 0 && !run.CreatedAt.IsZero()
 }

@@ -40,7 +40,7 @@ type ConversationAttachmentIndexProgress struct {
 	RetryAt                       time.Time
 }
 
-// The source registry is runtime/workspace-scoped maintenance. It must reject
+// The source registry is runtime/tenant-scoped maintenance. It must reject
 // KBs owned by any library/default path; the guard remains after configuration
 // removal or the last attachment is deleted. Other methods fence one private
 // attachment and always preserve its owner and originating conversation.

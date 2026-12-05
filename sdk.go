@@ -101,7 +101,7 @@ func (d Descriptor) HasCapability(capability string) bool {
 type PrincipalReference struct {
 	UserID                string `json:"user_id"`
 	RoleKey               string `json:"role_key"`
-	WorkspaceID           string `json:"workspace_id"`
+	TenantID              string `json:"tenant_id"`
 	AuthorizationRevision string `json:"authorization_revision"`
 }
 type ExecutionIdentity struct {
@@ -131,7 +131,7 @@ type TaskRequest struct {
 	TaskRunID           string            `json:"task_run_id"`
 	ProcessID           string            `json:"process_id,omitempty"`
 	NodeInstanceID      string            `json:"node_instance_id,omitempty"`
-	WorkspaceID         string            `json:"workspace_id"`
+	TenantID            string            `json:"tenant_id"`
 	Task                TaskDefinition    `json:"task"`
 	Identity            ExecutionIdentity `json:"identity"`
 	Input               map[string]any    `json:"input,omitempty"`

@@ -25,7 +25,7 @@ type AgentInteractiveRun struct {
 	ID                  string                            `json:"id"`
 	ExternalRunID       string                            `json:"external_run_id,omitempty"`
 	SessionID           string                            `json:"session_id"`
-	WorkspaceID         string                            `json:"workspace_id"`
+	TenantID            string                            `json:"tenant_id"`
 	UserID              string                            `json:"user_id"`
 	RoleKey             string                            `json:"role_key"`
 	RouteKey            string                            `json:"route_key"`
@@ -55,7 +55,7 @@ type AgentInteractiveRun struct {
 }
 
 func (run AgentInteractiveRun) ValidForCreate() bool {
-	required := []string{run.ID, run.SessionID, run.WorkspaceID, run.UserID, run.RoleKey, run.EntrypointKey, run.ContextRevision, run.IdempotencyKey}
+	required := []string{run.ID, run.SessionID, run.TenantID, run.UserID, run.RoleKey, run.EntrypointKey, run.ContextRevision, run.IdempotencyKey}
 	for _, value := range required {
 		if strings.TrimSpace(value) == "" {
 			return false

@@ -10,8 +10,8 @@ const ConversationCodingToolPrefix = "coding_"
 // ConversationCodingScope is assigned by Agent from the authenticated run.
 // The model can address only opaque resources already owned by this scope.
 type ConversationCodingScope struct {
-	RuntimeID, WorkspaceID, UserID string
-	ConversationID, RunID          string
+	RuntimeID, TenantID, UserID string
+	ConversationID, RunID       string
 }
 
 // ConversationCodingRequest is the trusted Runtime call produced after Agent

@@ -11,10 +11,10 @@ import (
 // AgentTaskActor is authenticated host evidence used by Agent-owned operator
 // transitions. The host authenticates it; Agent validates scope and records it.
 type AgentTaskActor struct {
-	Known       bool
-	WorkspaceID string
-	UserID      string
-	RoleKey     string
+	Known    bool
+	TenantID string
+	UserID   string
+	RoleKey  string
 }
 
 type AgentTaskAuditRequest struct {
@@ -81,7 +81,7 @@ type AgentTaskMemoryStateService interface {
 
 type AgentInteractiveAuthority struct {
 	Known                 bool
-	WorkspaceID           string
+	TenantID              string
 	UserID                string
 	RoleKey               string
 	AuthorizationRevision string

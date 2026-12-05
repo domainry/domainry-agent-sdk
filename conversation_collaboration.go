@@ -9,7 +9,7 @@ import (
 const CapabilityConversationCollaborationV1 = "conversation.collaboration.v1"
 
 // ConversationAgent is an independent worker configuration owned by one user.
-// Explicit sharing grants other workspace users use of that configuration;
+// Explicit sharing grants other tenant users use of that configuration;
 // ordinary conversations keep their caller's identity. A separate owner opt-in
 // binds the identity used for delegated tasks; sharing alone never does so.
 // A delegation grants responsibility for one task, never ownership of an Agent.

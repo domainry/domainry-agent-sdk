@@ -20,7 +20,7 @@ type ConversationBusinessSharedResultReadSource interface {
 }
 
 func AuthorizeSharedBusinessResultRead(ctx context.Context, source any, saved ConversationBusinessEvidence, reader, producer ConversationAuthority) error {
-	if !reader.Known || !producer.Known || reader.RuntimeID == "" || reader.WorkspaceID == "" || reader.UserID == "" || producer.RuntimeID != reader.RuntimeID || producer.WorkspaceID != reader.WorkspaceID || producer.UserID == "" {
+	if !reader.Known || !producer.Known || reader.RuntimeID == "" || reader.TenantID == "" || reader.UserID == "" || producer.RuntimeID != reader.RuntimeID || producer.TenantID != reader.TenantID || producer.UserID == "" {
 		return &Error{Class: "forbidden", Code: "agent.conversation.business_access_denied"}
 	}
 	if producer == reader {
