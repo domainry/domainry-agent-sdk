@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	ConversationTrajectoryVersion = 1
+	ConversationTrajectoryVersion = 2
 
 	ConversationReplayDisplay      = "display"
 	ConversationReplayModelFixture = "model_fixture"
@@ -84,6 +84,7 @@ type ConversationTrajectory struct {
 	Source           ConversationRunReference         `json:"source"`
 	BoundaryEventSeq int64                            `json:"boundary_event_seq"`
 	RunStatus        string                           `json:"run_status"`
+	ErrorCode        string                           `json:"error_code,omitempty"`
 	Requests         []ConversationTrajectoryRequest  `json:"requests"`
 	Responses        []ConversationTrajectoryResponse `json:"responses"`
 	Tools            []ConversationTrajectoryTool     `json:"tools"`
