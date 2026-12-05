@@ -20,6 +20,8 @@ type ConversationWait struct {
 	CallID           string
 	Kind             string
 	Question         string
+	AttentionKey     string
+	AttentionScope   string
 	Choices          []string
 	TTL              time.Duration
 }

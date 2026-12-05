@@ -91,9 +91,11 @@ type ConversationToolProgressView struct {
 // model, tool-progress and tool lifecycle events without teaching the browser
 // any business-specific step names.
 type ConversationRunPlanBinding struct {
-	Kind        string   `json:"kind"` // ConversationRunPlanBinding* constant
-	Tools       []string `json:"tools,omitempty"`
-	ProgressKey string   `json:"progress_key,omitempty"`
+	Kind           string   `json:"kind"` // ConversationRunPlanBinding* constant
+	Tools          []string `json:"tools,omitempty"`
+	ProgressKey    string   `json:"progress_key,omitempty"`
+	AttentionKey   string   `json:"attention_key,omitempty"`
+	AttentionScope string   `json:"attention_scope,omitempty"`
 }
 
 // ConversationRunPlanStep is both the Agent planner declaration and the

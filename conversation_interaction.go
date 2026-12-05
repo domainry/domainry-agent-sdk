@@ -15,6 +15,8 @@ type ConversationInteraction struct {
 	Operations      []ConversationInteractionOperation `json:"operations,omitempty"`
 	AuthorizationID string                             `json:"authorization_id,omitempty"` // original grouped approval, if any
 	ApprovedScope   string                             `json:"approved_scope,omitempty"`   // empty: this call only; listed_operations: the displayed list
+	AttentionKey    string                             `json:"attention_key,omitempty"`    // trusted logical blocker identity, never parsed from Question
+	AttentionScope  string                             `json:"attention_scope,omitempty"`  // trusted bounded scope paired with AttentionKey
 	ID              string                             `json:"id"`
 	ConversationID  string                             `json:"conversation_id"`
 	RunID           string                             `json:"run_id"`

@@ -378,12 +378,14 @@ type ConversationTaskProgress struct {
 }
 
 type ConversationTaskWaiting struct {
-	ID        string    `json:"id"`
-	Kind      string    `json:"kind"`
-	Question  string    `json:"question"`
-	Tool      string    `json:"tool,omitempty"`
-	Revision  int64     `json:"revision"`
-	ExpiresAt time.Time `json:"expires_at"`
+	ID             string    `json:"id"`
+	Kind           string    `json:"kind"`
+	Question       string    `json:"question"`
+	AttentionKey   string    `json:"attention_key,omitempty"`
+	AttentionScope string    `json:"attention_scope,omitempty"`
+	Tool           string    `json:"tool,omitempty"`
+	Revision       int64     `json:"revision"`
+	ExpiresAt      time.Time `json:"expires_at"`
 }
 
 type ConversationTaskResult struct {
