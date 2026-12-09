@@ -429,7 +429,9 @@ func TestContractAndConfigurationFailBeforeIO(t *testing.T) {
 	// extensions do not need to report work that their branch did not perform.
 	// v3 renames the isolation boundary from Workspace to Tenant. The DTO shapes
 	// are part of this descriptor, so clients and servers must update together.
-	const expected = "951eebd52d1894a027fba0e695a2d79b071fb72fc505de1c36bb3499b3ebf6cc"
+	// Report query DTOs now use the neutral Query SDK contract directly; Report
+	// no longer owns aliases for shared SQL parameters and result schemas.
+	const expected = "7aa9981172a634b919d728ce67c198bcf787e8959795660db42dbcc18ce4b4a5"
 	if ContractSHA256() != expected {
 		t.Fatalf("public contract changed without compatibility review: %s", ContractSHA256())
 	}

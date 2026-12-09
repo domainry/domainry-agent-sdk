@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	agent "github.com/domainry/domainry-agent-sdk"
+	querymodel "github.com/domainry/domainry-query-sdk/model"
 	reportmodel "github.com/domainry/domainry-report-sdk/model"
 )
 
@@ -18,7 +19,7 @@ func (b *governedReportFixture) ReportCatalog(_ context.Context, in reportmodel.
 	if b.denied.Load() {
 		return reportmodel.ReportCatalog{}, failure("forbidden")
 	}
-	return reportmodel.ReportCatalog{Reports: []reportmodel.ReportCatalogEntry{{Key: "sales", DefinitionVersion: "definition-1", RowLimit: 100, Parameters: []reportmodel.ReportObjectSQLParameter{{Key: "large", Type: "integer", Default: json.Number("9007199254740993")}}}}, NextCursor: in.Page.Cursor, Truncated: true}, nil
+	return reportmodel.ReportCatalog{Reports: []reportmodel.ReportCatalogEntry{{Key: "sales", DefinitionVersion: "definition-1", RowLimit: 100, Parameters: []querymodel.Parameter{{Key: "large", Type: "integer", Default: json.Number("9007199254740993")}}}}, NextCursor: in.Page.Cursor, Truncated: true}, nil
 }
 func (b *governedReportFixture) QueryReport(ctx context.Context, in reportmodel.ReportObjectSQLRequest, a agent.ConversationAuthority) (reportmodel.ReportQueryResult, error) {
 	out, err := b.ReportObjectSQL(ctx, in, a)

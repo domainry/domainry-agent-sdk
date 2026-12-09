@@ -5,14 +5,15 @@ go 1.26.0
 require (
 	github.com/domainry/domainry-foundation v0.2.39
 	github.com/domainry/domainry-lifecycle-sdk v0.1.35
-	github.com/domainry/domainry-orm v0.1.36
+	github.com/domainry/domainry-orm v0.1.38
 )
 
 require github.com/domainry/domainry-identity-sdk v0.1.50
 
 require (
 	github.com/domainry/domainry-knowledge-sdk v0.1.49
-	github.com/domainry/domainry-report-sdk v0.1.33
+	github.com/domainry/domainry-query-sdk v0.1.0
+	github.com/domainry/domainry-report-sdk v0.1.34
 	github.com/domainry/domainry-tools-sdk v0.1.32
 )
 
